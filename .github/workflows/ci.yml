@@ -261,6 +261,7 @@ jobs:
           load: true
           tags: warehouse-console:scan
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Trivy scan (SARIF, always uploaded)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
@@ -329,6 +330,7 @@ jobs:
             ghcr.io/iqvo/warehouse-console:latest
             ghcr.io/iqvo/warehouse-console:${{ env.SHORT_SHA }}
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Install cosign
         uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
