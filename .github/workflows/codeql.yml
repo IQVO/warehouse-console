@@ -40,6 +40,6 @@ jobs:
           queries: security-extended
 
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@bed9c837cf3ee3c3114274787a1f2172d3d46956
+        uses: github/codeql-action/analyze@59eef11129f86847cb3154fdca26c7105232bcce
         with:
           category: "/language:${{ matrix.language }}"
