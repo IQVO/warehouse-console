@@ -261,6 +261,7 @@ jobs:
           load: true
           tags: warehouse-console:scan
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Trivy scan (SARIF, always uploaded)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
@@ -272,7 +273,7 @@ jobs:
           severity: 'CRITICAL,HIGH,MEDIUM'
           ignore-unfixed: true
       - name: Upload Trivy SARIF to Security tab
-        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
@@ -329,6 +330,7 @@ jobs:
             ghcr.io/iqvo/warehouse-console:latest
             ghcr.io/iqvo/warehouse-console:${{ env.SHORT_SHA }}
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Install cosign
         uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
