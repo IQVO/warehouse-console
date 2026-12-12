@@ -96,7 +96,7 @@ screen only once that endpoint is merged. `/product-master` is the product-maste
 mounted the same way under the `/product-master/*` splat route for its own relative sub-routes
 (`register`, `products/:sku`, `products/:sku/packaging`: pack levels, GTINs and eaches per pack, with declare, retire and a GTIN lookup); its Contexts tile is "Product Master" and the remote calls
 `/api/product-master` on Kong. product-master has no Bounded Context Report screen here: its
-`product-reports` service (master data quality, product-master ADR 0006) runs in the kind
+`product-reports` service (master data quality, product-master ADR 0006) runs in the k3s
 cluster, but its Kong route `/api/product-master/reports/*` currently answers 404 because the
 `/api/product-master` route shadows it. `/network-inventory` is the network-inventory-planning remote
 (federation container `nip_mfe`, served at `/mfes/network-inventory-planning/`, dev port 5192),
@@ -227,7 +227,7 @@ analytics setup has created the run-scoped facts. Set `ARTIFACT_DIR` to choose w
 HARs, request logs, console logs, screenshots and failure traces are written (default:
 `/tmp/warehouse-console-cluster-verify`).
 
-Cluster CI jobs can invoke the same gate in the runner that owns the kind cluster with
+Cluster CI jobs can invoke the same gate in the runner that owns the k3s cluster with
 the checked-in composite action. The caller must first check out `warehouse-console`
 and `warehouse-ui-kit` as siblings and deploy/seed the cluster; the action deliberately
 does not mutate cluster workloads:

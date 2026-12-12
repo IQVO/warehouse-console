@@ -93,9 +93,9 @@ helm upgrade --install warehouse-console oci://ghcr.io/iqvo/warehouse-console \
 
 The chart's default `image.repository` is `ghcr.io/iqvo/warehouse-console`,
 the repository CI publishes; override it only for a locally built image (the
-kind cluster sets `warehouse/warehouse-console-frontend:local-<hash>`, below).
+k3s cluster sets `warehouse/warehouse-console-frontend:local-<hash>`, below).
 
-### In the kind cluster (warehouse-infra)
+### In the k3s cluster (warehouse-infra)
 
 - ArgoCD owns the release: Application `warehouse-console`
   (`terraform/argocd-apps.tf`), source `IQVO/warehouse-console` path
@@ -164,7 +164,7 @@ The last call should return `Access-Control-Allow-Origin: http://localhost`.
 
 ### Change `apiOrigin`
 
-Set `runtimeConfig.apiOrigin` (in kind: `local.api_origin` in
+Set `runtimeConfig.apiOrigin` (in k3s: `local.api_origin` in
 warehouse-infra). The ConfigMap is mounted with `subPath`, which kubelet does
 not live-update, but the `checksum/runtime-config` pod annotation changes
 with it, so the pods roll. Browsers pick it up on the next page load
@@ -174,7 +174,7 @@ with it, so the pods roll. Browsers pick it up on the next page load
 ### Roll out a new bundle / roll back
 
 Outside kind: `helm upgrade` with the new `image.tag`; roll back with
-`helm rollback warehouse-console <revision>`. In kind: merge to `develop` and
+`helm rollback warehouse-console <revision>`. In k3s: merge to `develop` and
 re-apply warehouse-infra (new content hash → new tag → rollout); ArgoCD
 self-heals manual edits back to the Terraform values. Because `index.html` is
 `no-cache` and assets are content-hashed, users get the new bundle on their
