@@ -62,7 +62,7 @@ graph LR
 | `npm run dev` | `http://localhost:<dev-port>/remoteEntry.js` (ports above) |
 | `vite build` (the image) | `/mfes/<context>/remoteEntry.js` |
 
-In the kind cluster the Nginx web gateway on `http://localhost` serves this
+In the k3s cluster the Nginx web gateway on `http://localhost` serves this
 shell at `/` and each remote at `/mfes/<context>/` — `order-management`,
 `inventory-storage`, `wes-work-planning`, `fulfillment-execution`,
 `workforce-management`, `facility-layout`, `process-path-management`,
