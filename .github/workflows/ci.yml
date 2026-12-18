@@ -125,6 +125,35 @@ jobs:
       - run: npm test
         working-directory: warehouse-console
 
+  # Property-based tests (fast-check, fleet rule property-and-fuzz-testing): the same *.prop.test.ts(x)
+  # files `npm test` already runs at 200 cases, here at 2000 per property. A failure prints the seed
+  # and the shrunk counterexample; replay with FC_SEED=<seed>. The nightly workflow fuzz-nightly.yml
+  # runs them at 50000.
+  prop-fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: warehouse-console
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: IQVO/warehouse-ui-kit
+          ref: develop
+          path: warehouse-ui-kit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+      - run: npm ci && npm run build
+        working-directory: warehouse-ui-kit
+      - run: npm ci
+        working-directory: warehouse-console
+      - name: Property tests (FC_RUNS=2000)
+        env:
+          FC_RUNS: "2000"
+        run: npm run test:prop
+        working-directory: warehouse-console
+
   typecheck:
     runs-on: ubuntu-latest
     steps:

@@ -14,6 +14,7 @@
     "verify:cluster": "BASE_URL=http://localhost API_ORIGIN=http://localhost:8000 node scripts/verify-cluster.cjs",
     "test": "vitest run && npm run test:browser-scripts",
     "test:browser-scripts": "node --test scripts/browser-verify-common.test.cjs scripts/verify-cluster.test.cjs scripts/verify-all-routes.test.cjs",
+    "test:prop": "vitest run prop.test",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@fast-check/vitest": "^0.6.2",
     "@module-federation/vite": "^1.21.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -31,6 +33,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
+    "fast-check": "^5.0.1",
     "jsdom": "^30.0.1",
     "msw": "^2.15.0",
     "oxlint": "^1.79.0",
