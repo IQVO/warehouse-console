@@ -15,6 +15,7 @@
     "test": "vitest run && npm run test:browser-scripts",
     "test:browser-scripts": "node --test scripts/browser-verify-common.test.cjs scripts/verify-cluster.test.cjs scripts/verify-all-routes.test.cjs",
     "test:prop": "vitest run prop.test",
+    "test:mutation": "stryker run",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -26,6 +27,8 @@
   "devDependencies": {
     "@fast-check/vitest": "^0.6.2",
     "@module-federation/vite": "^1.21.0",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
