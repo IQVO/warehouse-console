@@ -15,6 +15,10 @@
     "test": "vitest run && npm run test:browser-scripts",
     "test:browser-scripts": "node --test scripts/browser-verify-common.test.cjs scripts/verify-cluster.test.cjs scripts/verify-all-routes.test.cjs",
     "test:prop": "vitest run prop.test",
+    "test:a11y": "vitest run a11y.test",
+    "test:contract": "vitest run contract.test",
+    "test:smoke": "vitest run smoke.test",
+    "check:dist": "node scripts/check-dist.mjs",
     "test:mutation": "stryker run",
     "test:watch": "vitest"
   },
@@ -36,6 +40,9 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "axe-core": "^4.14.1",
     "fast-check": "^5.0.1",
     "jsdom": "^30.0.1",
     "msw": "^2.15.0",
@@ -43,7 +50,8 @@
     "playwright": "^1.62.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "@module-federation/dts-plugin": {

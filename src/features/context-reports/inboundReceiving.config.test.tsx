@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { specComplete } from "../../test/contract/complete";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   inboundReceivingPerformanceConfig,
@@ -22,7 +24,8 @@ const FRESHNESS_URL = inboundReceivingPerformanceConfig.freshnessUrl;
 function reportDto(
   overrides: Partial<ReceivingPerformanceReportDto> = {},
 ): ReceivingPerformanceReportDto {
-  return {
+  // The console reads a subset of the report; the producer's other mandatory fields come from its pinned spec.
+  return specComplete(inboundReceivingPerformanceConfig.reportUrl, {
     from: "2026-10-05T00:00:00Z",
     to: "2026-10-07T00:00:00Z",
     days: [
@@ -51,7 +54,7 @@ function reportDto(
     ],
     current: { open_receipts: 2, expected_today: 9, expected_today_started: 5 },
     ...overrides,
-  };
+  });
 }
 
 describe("inboundReceivingPerformanceConfig", () => {
@@ -90,11 +93,7 @@ describe("inboundReceivingPerformanceConfig", () => {
     );
     render(<ContextReportScreen config={inboundReceivingPerformanceConfig} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("Inbound: Receiving Performance"),
-      ).toBeInTheDocument(),
-    );
+    await reportSettled();
     // daily throughput and units, in the cards and the table.
     expect(screen.getAllByText("14").length).toBeGreaterThan(0);
     expect(screen.getAllByText("1,840").length).toBeGreaterThan(0);
@@ -105,13 +104,13 @@ describe("inboundReceivingPerformanceConfig", () => {
     expect(screen.getAllByText("45m").length).toBeGreaterThan(0);
     expect(screen.getAllByText("55m").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("columnheader", { name: "Units Damaged" }),
+      screen.getByText("Units Damaged", { selector: "th" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: "Cycle p50" }),
+      screen.getByText("Cycle p50", { selector: "th" }),
     ).toBeInTheDocument();
     // snake_case lag_seconds feeds the badge exactly like lagSeconds does.
-    expect(screen.getByText("4s behind")).toBeInTheDocument();
+    expect(await screen.findByText("4s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

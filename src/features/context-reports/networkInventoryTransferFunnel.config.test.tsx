@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   networkInventoryTransferFunnelConfig,
@@ -62,16 +63,14 @@ describe("networkInventoryTransferFunnelConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
+    await reportSettled();
     await waitFor(() =>
-      expect(screen.getByText("Network Inventory: Transfer Funnel")).toBeInTheDocument(),
-    );
-    await waitFor(() =>
-      expect(screen.getByRole("columnheader", { name: "State Reached" })).toBeInTheDocument(),
+      expect(screen.getByText("State Reached", { selector: "th" })).toBeInTheDocument(),
     );
     // APPROVED: 5 + 4 across two days, in the chart's bar title.
     expect(screen.getByText("APPROVED: 9")).toBeInTheDocument();
     expect(screen.getByText("ALLOCATING: 3")).toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders the empty state when no transfer moved", async () => {

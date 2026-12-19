@@ -6,12 +6,14 @@ import { server } from "../../test/mocks/server";
 import { SERVICE_BASE_URL } from "../../config";
 import { ContextsScreen } from "./ContextsScreen";
 
+// A tile is found by its title, not by `getByRole("link", { name })`: that computes the accessible name of every
+// link on the launchpad (hundreds of CPU ms on a cold run), which tipped this file over the default test budget
+// on a loaded runner and had earned it a 15 s timeout. The anchor is still what is asserted on.
+const tileLink = (title: string): HTMLElement =>
+  screen.getByText(title, { selector: ".wh-launch-tile__title" }).closest("a") as HTMLElement;
+
 describe("ContextsScreen launchpad", () => {
-  // 15s budget: this test renders the full launchpad and is the one that
-  // tips over the default 5s when the suite grows (it did when the slotting
-  // report-config file joined the same worker pool). It passes in
-  // isolation; the budget covers loaded CI/dev machines, not a hang.
-  it("lists a Capacity Planning tile that links to the warehouse-planning remote", { timeout: 15_000 }, () => {
+  it("lists a Capacity Planning tile that links to the warehouse-planning remote", () => {
     // The two live badges (queue depth, sites) are best-effort; stub them so
     // the unhandled-request guard in test/setup.ts stays strict.
     server.use(
@@ -26,7 +28,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Capacity Planning/ });
+    const tile = tileLink("Capacity Planning");
     expect(tile).toHaveAttribute("href", "/capacity");
   });
 
@@ -43,7 +45,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Product Master/ });
+    const tile = tileLink("Product Master");
     expect(tile).toHaveAttribute("href", "/product-master");
     expect(tile).toHaveTextContent("product-master");
   });
@@ -61,7 +63,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Network Inventory/ });
+    const tile = tileLink("Network Inventory");
     expect(tile).toHaveAttribute("href", "/network-inventory");
     expect(tile).toHaveTextContent("network-inventory-planning");
   });
@@ -79,7 +81,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Inbound Receiving/ });
+    const tile = tileLink("Inbound Receiving");
     expect(tile).toHaveAttribute("href", "/inbound-receiving");
     expect(tile).toHaveTextContent("inbound-receiving");
   });
@@ -97,7 +99,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Slotting Optimization/ });
+    const tile = tileLink("Slotting Optimization");
     expect(tile).toHaveAttribute("href", "/slotting");
     expect(tile).toHaveTextContent("slotting-optimization");
   });
@@ -115,7 +117,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Pick-Face Replenishment/ });
+    const tile = tileLink("Pick-Face Replenishment");
     expect(tile).toHaveAttribute("href", "/pick-face-replenishment");
     expect(tile).toHaveTextContent("pick-face-replenishment");
   });
@@ -133,7 +135,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Task Interleaving/ });
+    const tile = tileLink("Task Interleaving");
     expect(tile).toHaveAttribute("href", "/task-interleaving");
     expect(tile).toHaveTextContent("task-interleaving");
   });
@@ -151,7 +153,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Returns/ });
+    const tile = tileLink("Returns");
     expect(tile).toHaveAttribute("href", "/returns-processing");
     expect(tile).toHaveTextContent("returns-processing");
   });
@@ -169,7 +171,7 @@ describe("ContextsScreen launchpad", () => {
       </MemoryRouter>,
     );
 
-    const tile = screen.getByRole("link", { name: /Problem Solve/ });
+    const tile = tileLink("Problem Solve");
     expect(tile).toHaveAttribute("href", "/exception-management");
     expect(tile).toHaveTextContent("exception-management");
   });
