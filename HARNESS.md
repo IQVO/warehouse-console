@@ -40,6 +40,7 @@ All jobs below are in `.github/workflows/ci.yml` (PR and push to develop/main) u
 | `helm-lint` | `ct lint` on `charts/warehouse-console` | PR into main | yes |
 | `trivy-scan` | image build + Trivy (CRITICAL/HIGH with a fix), SARIF upload | PR into main | yes |
 | `verify-routes` | Playwright over the shell + every remote dev server | `.github/workflows/verify-routes.yml`: PRs touching routing files, weekly, manual | advisory |
+| Property tests | `npm run test:prop` (fast-check, `*.prop.test.ts`; also inside `npm test`) | CI job `prop-fuzz` (2000 cases/property) on every PR; `.github/workflows/fuzz-nightly.yml` daily (50000, opens `harness:red` on failure) | `prop-fuzz` yes, nightly no |
 | Docs site build/deploy | `.github/workflows/docs.yml` | PRs touching `docs/**`; deploy on main | build yes |
 | CodeQL | `.github/workflows/codeql.yml` | PR, push, weekly | yes |
 | Scorecard | `.github/workflows/scorecard.yml` | push to develop, weekly | no |
