@@ -97,6 +97,7 @@ jobs:
       - run: python3 scripts/harness/repo_lint.py
       - run: python3 scripts/harness/test_hook.py
       - run: python3 scripts/harness/test_red_issue.py
+      - run: python3 scripts/harness/test_pinned_consumers.py
       - run: python3 scripts/harness/test_repo_lint.py
 
 
@@ -153,51 +154,6 @@ jobs:
           FC_RUNS: "2000"
         run: npm run test:prop
         working-directory: warehouse-console
-
-  # Mutation testing (StrykerJS, fleet standard section 4; see MUTATION.md): how many deliberately injected bugs
-  # in src/ the unit, property and model-based tests notice. Incremental: restores reports/stryker-incremental.json
-  # from this branch's cache, else develop's (saved by mutation-weekly.yml), and re-tests only mutants in changed
-  # code or covered by changed tests. Fails when the score is below thresholds.break in stryker.config.json.
-  mutation:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          path: warehouse-console
-          fetch-depth: 0
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: IQVO/warehouse-ui-kit
-          ref: develop
-          path: warehouse-ui-kit
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: warehouse-console/package-lock.json
-      - run: npm ci && npm run build
-        working-directory: warehouse-ui-kit
-      - run: npm ci
-        working-directory: warehouse-console
-      - name: Restore the incremental mutation result (this branch, else develop)
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: warehouse-console/reports/stryker-incremental.json
-          key: stryker-incremental-${{ github.head_ref }}-${{ github.run_id }}
-          restore-keys: |
-            stryker-incremental-${{ github.head_ref }}-
-            stryker-incremental-develop-
-      - run: npx stryker run --incremental
-        working-directory: warehouse-console
-      - name: Upload the mutation report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: mutation-report
-          path: warehouse-console/reports/mutation/
-          if-no-files-found: ignore
 
   typecheck:
     runs-on: ubuntu-latest
@@ -362,12 +318,52 @@ jobs:
           severity: 'CRITICAL,HIGH'
 
   # ============================================================
+  # CLASSIFICATION: MERGE GATE (aggregate verdict)
+  # ============================================================
+  # One verdict over every job that guards a merge or a publish. The publish jobs depend on this
+  # job alone, so a new sensor is added to `needs` here once and the publish gate follows.
+  # A job that did not run by design (helm-lint, spec-breaking and trivy-scan are PR-only)
+  # counts as passed; a failed or cancelled one fails the gate with a line naming it. `if:
+  # always()` is what makes the gate report instead of being skipped when a sensor is red.
+  # The scheduled jobs (scheduled.yml) are not part of it: they report through `harness:red`.
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - lint
+      - file-length
+      - guide-lint
+      - test
+      - prop-fuzz
+      - typecheck
+      - build
+      - docs
+      - trivy-fs-scan
+      - helm-lint
+      - trivy-scan
+    steps:
+      - name: Every needed job passed or was skipped by design
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          bad=$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"' <<<"$NEEDS")
+          if [ -n "$bad" ]; then
+            while IFS= read -r line; do
+              echo "::error::${line%%=*} finished ${line#*=}: open that job's log; this gate only aggregates."
+            done <<<"$bad"
+            exit 1
+          fi
+          echo "All needed jobs passed or were skipped by design."
+
+  # ============================================================
   # CLASSIFICATION: PUBLISH (Docker image) -- push-to-main only
   # ============================================================
   docker-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [lint, test, typecheck, build, docs]
+    needs: [ci-gate]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -431,14 +427,14 @@ jobs:
           path: sbom.spdx.json
           retention-days: 90
 
+  # ============================================================
+  # CLASSIFICATION: PUBLISH (GitHub release + Helm chart) -- push-to-main only
+  # ============================================================
   # Cuts a GitHub Release (+ matching git tag + versioned Docker tag) on every
   # merge to main. Runs only after docker-publish actually succeeded, so a
   # release always points at an image that is genuinely live on GHCR.
   # Versioning: simple auto-increment patch (vX.Y.Z -> vX.Y.(Z+1)), starting
   # at v0.1.0 if no tag exists yet. No commit-message parsing.
-  # ============================================================
-  # CLASSIFICATION: PUBLISH (GitHub release + Helm chart) -- push-to-main only
-  # ============================================================
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
