@@ -43,7 +43,7 @@ All jobs below are in `.github/workflows/ci.yml` (PR and push to develop/main) u
 | `trivy-scan` | image build + Trivy (CRITICAL/HIGH with a fix), SARIF upload | PR into main | yes |
 | `verify-routes` | Playwright over the shell + every remote dev server | `.github/workflows/verify-routes.yml`: PRs touching routing files, weekly, manual | advisory |
 | Property tests | `npm run test:prop` (fast-check, `*.prop.test.ts`; also inside `npm test`) | CI job `prop-fuzz` (2000 cases/property) on every PR; `.github/workflows/fuzz-nightly.yml` daily (50000, opens `harness:red` on failure) | `prop-fuzz` yes, nightly no |
-| Mutation testing | StrykerJS (`stryker.config.json`, `MUTATION.md`): job `mutation` in `.github/workflows/scheduled.yml` on pull requests (incremental), `.github/workflows/mutation-weekly.yml` weekly on develop; the `*.a11y`, `*.smoke` and `*.contract` test files are left out of Stryker's runs (`vitest.config.ts`) | PR + weekly | score below `thresholds.break` fails; weekly opens `harness:red` |
+| Mutation testing | StrykerJS (`stryker.config.json`, `MUTATION.md`): job `mutation` in `.github/workflows/ci.yml` on pull requests (incremental, required by `ci-gate`), `.github/workflows/mutation-weekly.yml` weekly on develop; the `*.a11y`, `*.smoke` and `*.contract` test files are left out of Stryker's runs (`vitest.config.ts`) | PR + weekly | score below `thresholds.break` fails; weekly opens `harness:red` |
 | Docs site build/deploy | `.github/workflows/docs.yml` | PRs touching `docs/**`; deploy on main | build yes |
 | CodeQL | `.github/workflows/codeql.yml` | PR, push, weekly | yes |
 | Scorecard | `.github/workflows/scorecard.yml` | push to develop, weekly | no |

@@ -345,15 +345,61 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
+  # Mutation testing (StrykerJS, fleet standard section 4; see MUTATION.md): how many deliberately injected bugs
+  # in src/ the unit, property and model-based tests notice. Incremental: restores reports/stryker-incremental.json
+  # from this branch's cache, else develop's (saved by mutation-weekly.yml), and re-tests only mutants in changed
+  # code or covered by changed tests. Fails when the score is below thresholds.break in stryker.config.json.
+  mutation:
+    # PR-only: develop gets the full run from mutation-weekly.yml (it saves the incremental cache this job restores).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: warehouse-console
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: IQVO/warehouse-ui-kit
+          ref: develop
+          path: warehouse-ui-kit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: warehouse-console/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: warehouse-ui-kit
+      - run: npm ci
+        working-directory: warehouse-console
+      - name: Restore the incremental mutation result (this branch, else develop)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: warehouse-console/reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.head_ref }}-${{ github.run_id }}
+          restore-keys: |
+            stryker-incremental-${{ github.head_ref }}-
+            stryker-incremental-develop-
+      - run: npx stryker run --incremental
+        working-directory: warehouse-console
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mutation-report
+          path: warehouse-console/reports/mutation/
+          if-no-files-found: ignore
+
   # ============================================================
   # CLASSIFICATION: MERGE GATE (aggregate verdict)
   # ============================================================
   # One verdict over every job that guards a merge or a publish. The publish jobs depend on this
   # job alone, so a new sensor is added to `needs` here once and the publish gate follows.
-  # A job that did not run by design (helm-lint, spec-breaking and trivy-scan are PR-only)
+  # A job that did not run by design (helm-lint, spec-breaking, trivy-scan and mutation are PR-only)
   # counts as passed; a failed or cancelled one fails the gate with a line naming it. `if:
   # always()` is what makes the gate report instead of being skipped when a sensor is red.
-  # The scheduled jobs (scheduled.yml) are not part of it: they report through `harness:red`.
+  # The weekly full mutation run (mutation-weekly.yml) is not part of it: it reports through `harness:red`.
   ci-gate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -371,6 +417,7 @@ jobs:
       - trivy-fs-scan
       - helm-lint
       - trivy-scan
+      - mutation
     steps:
       - name: Every needed job passed or was skipped by design
         env:
