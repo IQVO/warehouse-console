@@ -99,6 +99,18 @@ Each property was checked by breaking the code under test, seeing it fail, then 
   such route exists today, so it is unreachable from the UI; changing it changes visible nav state, so it goes to
   the owner (`App.nav.test.tsx` does not assert those two paths).
 
+- **Consumer contract (`src/contract/`, see `docs/docs/development/testing.md`): contract-affecting findings, behavior kept.**
+  (1) `warehouse-ops-agent` declares `/daily-brief`, `/console/orders/{id}/lifecycle` and `/console/reports/{wms,wes}`
+  as `GenericJSON` (no properties), so the shapes the console depends on for Floor, Order Lifecycle and both
+  dashboards are not in any producer spec; they are held only by the console's own types. A ratchet test fails when
+  the producer publishes a schema. (2) `inventory-storage`'s `FlowAccuracyRow` has no `required` list while the
+  console types its twelve fields as present (`knownDisagreements.ts`). (3) Three console fixtures had drifted from
+  the producers' specs while every test stayed green: `facility-layout` `Site` without the required `siteRole`,
+  `fulfillment-execution` throughput rows without `packagesManifested`, `packagesOnTimeToCPT`, `packagesLateToCPT`,
+  and `inbound-receiving`'s receiving-performance report without `dock_to_stock_target_seconds`, `dock_to_stock`,
+  `advice`, `asn_timeliness` (the console reads none of them). The fixtures are completed from the spec; no production
+  code changed.
+
 - `toTimelineSteps` builds task step ids as `task-<type>-<taskId || index>`. Two tasks of one type with the same `taskId`, or one with an empty `taskId` at index `i` next to another whose id is the string `"<i>"`, yield duplicate step ids (React keys). The BFF's task ids are unique and non-empty, so this needs an upstream contract violation; the property generates ids that cannot collide that way and does not cover the collision.
 - `fetchAllPages` on a 200 whose body is not JSON rejects with the `SyntaxError` from `res.json()`, not a `FetchError` (the non-page and non-OK paths are `FetchError`). `useFetchAllPages` wraps any `Error` as-is, so the screen still shows an error; only the class differs. Left unchanged and not asserted.
 
