@@ -14,8 +14,9 @@ npx stryker run --mutate src/lib/useFetchAllPages.ts --incrementalFile reports/p
 ```
 
 The HTML report lands in `reports/mutation/mutation.html` (the JSON next to it); `reports/` and `.stryker-tmp/`
-are gitignored. A full run takes about 8 minutes on a laptop with 4 workers (803 mutants, 148 of them static and
-ignored); the incremental run only retests mutants in changed code or covered by changed tests.
+are gitignored. A full run takes about 8 minutes on a laptop with 4 workers and about 18 minutes on a GitHub runner
+(the first PR run, cold cache: 803 mutants, 148 of them static and ignored, same 92.82); the incremental run only
+retests mutants in changed code or covered by changed tests.
 
 `@warehouse/ui-kit` is a `file:../warehouse-ui-kit` dependency: run it from a checkout that has the kit built next
 to it, exactly like `npm test`.
@@ -45,7 +46,8 @@ Static mutants (module-level constants evaluated once at import, e.g. the `NAV` 
 | `ci.yml` job `mutation`, every pull request | `npx stryker run --incremental`, restoring `reports/stryker-incremental.json` from this branch's cache, else develop's; uploads the HTML report | score below `thresholds.break` fails; 30-minute timeout |
 | `mutation-weekly.yml`, Sundays 05:00 UTC and on demand | `npx stryker run --force` on develop, saves the result under the develop cache key | `thresholds.break`; a scheduled failure opens the `harness:red` issue |
 
-No sharding: a full run fits the 30-minute budget on one runner.
+No sharding: a cold full run took 17.5 minutes on one runner, inside the 30-minute budget. Shard (matrix over
+`mutate` globs, one incremental cache per shard, a job summing the shard JSON reports) once it nears 25.
 
 ## Score
 
