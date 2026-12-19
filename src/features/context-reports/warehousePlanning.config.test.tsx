@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   warehousePlanningShortageConfig,
@@ -75,11 +76,7 @@ describe("warehousePlanningShortageConfig", () => {
     );
     render(<ContextReportScreen config={warehousePlanningShortageConfig} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("Capacity Planning: Shortage Trend"),
-      ).toBeInTheDocument(),
-    );
+    await reportSettled();
     // site row identity
     expect(screen.getAllByText("WH-1/SIM1").length).toBeGreaterThan(0);
     // published / with-shortage / shortage appear in the cards and the table.
@@ -89,10 +86,10 @@ describe("warehousePlanningShortageConfig", () => {
     // shortage_rate rendered as a percent.
     expect(screen.getAllByText("25%").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("columnheader", { name: "Shortage (Orders)" }),
+      screen.getByText("Shortage (Orders)", { selector: "th" }),
     ).toBeInTheDocument();
     // snake_case lag_seconds feeds the badge exactly like lagSeconds does.
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

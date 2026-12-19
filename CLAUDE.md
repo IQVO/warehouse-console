@@ -82,7 +82,10 @@ scripts. Packaging: `Dockerfile` (Node build, `nginx-unprivileged` on 8080) and
 |---|---|
 | `make check-fast` | oxlint + `tsc -b --noEmit` (the agent Stop-hook gate) |
 | `make check-all` | lint, typecheck, test, build (the CI sensors) |
-| `npm test` | vitest; run whenever you touch `src/` |
+| `npm test` | vitest; run whenever you touch `src/`. Includes the a11y (axe), consumer-contract and route-smoke layers, which also fail on any `console.error` |
+| `npm run test:a11y` / `test:contract` / `test:smoke` | one of those three layers (`*.a11y.test.tsx`, `src/contract/`, `*.smoke.test.tsx`) |
+| `npm run build && npm run check:dist` | build, then the bundle budget and single-React check on `dist/` (`scripts/check-dist.mjs`) |
+| `python3 scripts/harness/pinned_contract_gate.py` | every producer spec pinned under `contracts/` equals the producer's develop (needs `gh`; CI job `pinned-contracts`) |
 | `npm run dev` | shell on :5173 (needs `public/config.json`) |
 | `npm run verify:dashboards` | Playwright; only the shell dev server, BFF calls stubbed |
 | `npm run verify:routes` | Playwright; shell + all 18 remote dev servers; backends, or `VERIFY_STUB_API=1` to answer the API 503 in the browser (CI: advisory `verify-routes` workflow) |
@@ -101,7 +104,12 @@ scripts. Packaging: `Dockerfile` (Node build, `nginx-unprivileged` on 8080) and
 
 - `make check-fast`, `npm test` and `npm run build` are green.
 - New screens/behaviour get a component test (Testing Library + MSW) following
-  `src/features/*/*.test.tsx`.
+  `src/features/*/*.test.tsx`, and a route in `src/pages.a11y.test.tsx` / `src/nav.smoke.test.tsx`.
+- A new REST read has its producer's spec pinned under `contracts/` (`contracts/pinned.json`) and a row in
+  `src/test/contract/readers.ts`; never edit a pin, copy the producer's file over it. Fixtures that msw serves for a
+  console read must satisfy that spec (`src/test/setup.ts` checks every one).
+- A test never waits for something already on screen, never sleeps to "let it settle", and never uses
+  `getByRole(..., { name })` inside a `waitFor`: these were the flaky tests (`docs/docs/development/testing.md`).
 - Before claiming a navigation/routing/remote-hosting change works end to end, run
   `npm run verify:routes` (`VERIFY_STUB_API=1` needs no backend) or exercise it in a browser: Module Federation and
   routing failures often only show up integrated, never in unit tests.

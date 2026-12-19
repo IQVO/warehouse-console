@@ -36,6 +36,13 @@ and copy, and no unit test reads CSS. That is a real gap, not an equivalence: th
 configs' `renderBody` (numbers, rates, dashes) is pinned only by the per-config example tests where they exist
 (`*.config.test.tsx`), not measured here. Moving that formatting into `.ts` helpers would bring it under the gate.
 
+Also not mutated: `src/contract/**` (the contract layer's known-disagreements data) and `src/test/**`. The
+accessibility, contract and smoke test files (`*.a11y.test.*`, `*.smoke.test.*`, `*.contract.test.*`) are excluded
+from Stryker's own vitest runs (`vitest.config.ts`, keyed on `STRYKER_MUTATOR_WORKER`): they judge the rendered
+screens rather than the logic this score is taken on, and each of their ~300 cases renders the whole app, which
+would multiply the time of every surviving mutant under `App.tsx`. `scripts/check-dist.mjs` is plain Node run on the
+built output, not under `src/`; its bite was shown by hand (testing.md, "Built bundle").
+
 Static mutants (module-level constants evaluated once at import, e.g. the `NAV` table, `REMOTE_COMPONENTS`,
 `MAX_PAGES`) are ignored (`ignoreStatic`).
 

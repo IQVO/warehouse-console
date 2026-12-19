@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   productMasterDataQualityConfig,
@@ -86,9 +87,7 @@ describe("productMasterDataQualityConfig", () => {
     );
     render(<ContextReportScreen config={productMasterDataQualityConfig} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Product Master: Data Quality")).toBeInTheDocument(),
-    );
+    await reportSettled();
     // per-day first events, in the table.
     expect(screen.getAllByText("12").length).toBeGreaterThan(0);
     expect(screen.getAllByText("9").length).toBeGreaterThan(0);
@@ -98,10 +97,10 @@ describe("productMasterDataQualityConfig", () => {
     expect(screen.getAllByText("80%").length).toBeGreaterThan(0);
     expect(screen.getAllByText("5%").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("columnheader", { name: "Dimensions Declared" }),
+      screen.getByText("Dimensions Declared", { selector: "th" }),
     ).toBeInTheDocument();
     // snake_case lag_seconds feeds the badge exactly like lagSeconds does.
-    expect(screen.getByText("4s behind")).toBeInTheDocument();
+    expect(await screen.findByText("4s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import { facilityCatalogGrowthConfig } from "./facilityLayout.config";
 import type { FacilityCatalogReportDto } from "./facilityLayout.config";
@@ -60,7 +61,7 @@ describe("facilityCatalogGrowthConfig", () => {
     );
     render(<ContextReportScreen config={facilityCatalogGrowthConfig} />);
 
-    await waitFor(() => expect(screen.getByText("Facility: Catalog Growth")).toBeInTheDocument());
+    await reportSettled();
     // BarChart totals: 240 slots registered, 5 decommissioned (appears in
     // both the chart's <text> readout and the DataTable row -- use
     // getAllByText rather than asserting a single match).
@@ -68,7 +69,7 @@ describe("facilityCatalogGrowthConfig", () => {
     expect(screen.getAllByText("5").length).toBeGreaterThan(0);
     // DataTable row.
     expect(screen.getByText("wh1")).toBeInTheDocument();
-    expect(screen.getByText("45s behind")).toBeInTheDocument();
+    expect(await screen.findByText("45s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

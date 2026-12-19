@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   networkInventoryRebalanceRunsConfig,
@@ -75,12 +76,10 @@ describe("networkInventoryRebalanceRunsConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Network Inventory: Rebalance Runs")).toBeInTheDocument(),
-    );
+    await reportSettled();
     await waitFor(() =>
       expect(
-        screen.getByRole("columnheader", { name: "Rejected by Safety Checks" }),
+        screen.getByText("Rejected by Safety Checks", { selector: "th" }),
       ).toBeInTheDocument(),
     );
     expect(screen.getByText("14.3%")).toBeInTheDocument();
