@@ -175,6 +175,27 @@ and the host keeps `shareStrategy: loaded-first`; no devDependency other than th
 bundled; no source map ships. `node scripts/check-dist.mjs --report` prints the size table to pick a budget. A budget is
 the measurement plus about 20%; raising one is a decision for review, not a way to get CI green.
 
+## Mutation check of the new layers
+
+Each layer was shown to fail on a deliberate break (the break is reverted; `PBT.md` and `MUTATION.md` cover the older
+layers). A test that cannot fail proves nothing.
+
+| Layer | Break | Failed |
+|---|---|---|
+| a11y | `LiveIndicator`'s button loses its text | `button-name` on `/` (empty, data) and the component case |
+| a11y | `ExceptionRow` renders a `div` inside the `ul` | `list` on `/` (data) and both component cases |
+| a11y | the Not-found link loses its text | `link-name` on the not-found page and component |
+| smoke | a nav item points at a path no route owns | top-nav case |
+| smoke | a screen calls `console.error` while it renders | both not-found route cases |
+| smoke | the WMS and WES dashboards lose their `h1` | top-nav case and both dashboard routes |
+| contract R1 | the report window parameter `from` is renamed `start` | all 21 report reads |
+| contract R2 | a report fixture drops a required field | that report's example test |
+| contract R3 | a renderer reads `rows` where the producer sends `days` | `product-master` example and empty cases |
+| contract R4 | a DTO number becomes a string / a DTO reads a field the producer does not declare | R4 case (one message each) |
+| contract pins | the pinned spec renames a required field / a pin no longer names its producer | R4, R2 and R3 cases / the pins case |
+| flaky fix | `useFetchAllPages` reads `items: null` as an empty list | `refuses items null instead of reading it as a count` (the event-based wait still sees it) |
+| dist | App chunk budget lowered; a second copy of `react`; `msw` imported by app code; `react-router-dom` not a singleton; `shareStrategy` back to `version-first`; the unit-test remote stub bundled | one named problem each |
+
 ## Timing-sensitive tests
 
 Running `npx vitest run` ten times on a loaded machine (10 cores, load average over 200 from other jobs, which is
