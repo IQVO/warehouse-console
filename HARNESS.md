@@ -5,7 +5,8 @@ What agent harness this repo has, what each piece runs, and when. Model (from
 **guides** steer an agent before it acts (feedforward), **sensors** report after it acts (feedback);
 each is **computational** (deterministic) or **inferential** (LLM). This is the React/Vite shell of
 the micro-frontend fleet, not a Go bounded context: there is no coverage gate, arch-test, bdd,
-mutation, api-lint or docs-api-drift here. Only what is listed below exists.
+api-lint or docs-api-drift here, and mutation testing (StrykerJS) runs weekly, not on PRs. Only what is listed
+below exists.
 
 harness-template: v4
 
@@ -41,6 +42,7 @@ All jobs below are in `.github/workflows/ci.yml` (PR and push to develop/main) u
 | `trivy-scan` | image build + Trivy (CRITICAL/HIGH with a fix), SARIF upload | PR into main | yes |
 | `verify-routes` | Playwright over the shell + every remote dev server | `.github/workflows/verify-routes.yml`: PRs touching routing files, weekly, manual | advisory |
 | Property tests | `npm run test:prop` (fast-check, `*.prop.test.ts`; also inside `npm test`) | CI job `prop-fuzz` (2000 cases/property) on every PR; `.github/workflows/fuzz-nightly.yml` daily (50000, opens `harness:red` on failure) | `prop-fuzz` yes, nightly no |
+| Mutation testing | StrykerJS (`stryker.config.json`, `MUTATION.md`): `make mutation` / `npm run test:mutation` locally | `.github/workflows/mutation-weekly.yml`: Sundays 05:00 UTC and manual, full run on `develop` | no (weekly sensor; fails below `thresholds.break`, 92) |
 | Docs site build/deploy | `.github/workflows/docs.yml` | PRs touching `docs/**`; deploy on main | build yes |
 | CodeQL | `.github/workflows/codeql.yml` | PR, push, weekly | yes |
 | Scorecard | `.github/workflows/scorecard.yml` | push to develop, weekly | no |
