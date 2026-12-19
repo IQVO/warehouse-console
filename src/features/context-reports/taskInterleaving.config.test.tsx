@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   taskInterleavingHintAdoptionConfig,
@@ -81,11 +82,9 @@ describe("taskInterleavingHintAdoptionConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
+    await reportSettled();
     await waitFor(() =>
-      expect(screen.getByText("Task Interleaving: Hint Adoption")).toBeInTheDocument(),
-    );
-    await waitFor(() =>
-      expect(screen.getByRole("columnheader", { name: "Adoption Rate" })).toBeInTheDocument(),
+      expect(screen.getByText("Adoption Rate", { selector: "th" })).toBeInTheDocument(),
     );
     expect(screen.getByText("57.4%")).toBeInTheDocument();
     expect(screen.getByText("6.3 m")).toBeInTheDocument();
@@ -97,7 +96,7 @@ describe("taskInterleavingHintAdoptionConfig", () => {
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(4);
     expect(screen.queryByText("0%")).not.toBeInTheDocument();
     expect(screen.queryByText("0 m")).not.toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders the empty state and 'freshness unknown' before the projector applied an event", async () => {

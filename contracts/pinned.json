@@ -1,0 +1,119 @@
+{
+  "_doc": "Every contract copy this repo pins from a producer, and the producer branch it must equal. scripts/harness/pinned_contract_gate.py fails when a copy differs from the producer's develop. Refresh = copy the file (git show origin/develop:apis/<file>.yaml), then fix what src/contract/ reports, never edit it.",
+  "pins": [
+    {
+      "local": "contracts/order-management/openapi-reports.yaml",
+      "repo": "IQVO/order-management",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/inventory-storage/openapi.yaml",
+      "repo": "IQVO/inventory-storage",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/wes-work-planning/openapi-reports.yaml",
+      "repo": "IQVO/wes-work-planning",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/fulfillment-execution/openapi-reports.yaml",
+      "repo": "IQVO/fulfillment-execution",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/fulfillment-execution/openapi.yaml",
+      "repo": "IQVO/fulfillment-execution",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/workforce-management/openapi-reports.yaml",
+      "repo": "IQVO/workforce-management",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/facility-layout/openapi-reports.yaml",
+      "repo": "IQVO/facility-layout",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/facility-layout/openapi.yaml",
+      "repo": "IQVO/facility-layout",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/process-path-management/openapi-reports.yaml",
+      "repo": "IQVO/process-path-management",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/labor-performance/openapi-reports.yaml",
+      "repo": "IQVO/labor-performance",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/network-fulfillment/openapi.yaml",
+      "repo": "IQVO/network-fulfillment",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/warehouse-planning/openapi.yaml",
+      "repo": "IQVO/warehouse-planning",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/network-inventory-planning/openapi.yaml",
+      "repo": "IQVO/network-inventory-planning",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/product-master/openapi.yaml",
+      "repo": "IQVO/product-master",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/inbound-receiving/openapi.yaml",
+      "repo": "IQVO/inbound-receiving",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/slotting-optimization/openapi.yaml",
+      "repo": "IQVO/slotting-optimization",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/pick-face-replenishment/openapi.yaml",
+      "repo": "IQVO/pick-face-replenishment",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/task-interleaving/openapi.yaml",
+      "repo": "IQVO/task-interleaving",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    },
+    {
+      "local": "contracts/warehouse-ops-agent/openapi.yaml",
+      "repo": "IQVO/warehouse-ops-agent",
+      "path": "apis/openapi.yaml",
+      "ref": "develop"
+    }
+  ]
+}

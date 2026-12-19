@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   warehousePlanningPlanThroughputConfig,
@@ -79,18 +80,16 @@ describe("warehousePlanningPlanThroughputConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Capacity Planning: Plan Throughput")).toBeInTheDocument(),
-    );
+    await reportSettled();
     await waitFor(() =>
       expect(screen.getAllByText("WH-1/SIM1").length).toBe(2),
     );
-    expect(screen.getByRole("columnheader", { name: "Created" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Plans Measured" })).toBeInTheDocument();
+    expect(screen.getByText("Created", { selector: "th" })).toBeInTheDocument();
+    expect(screen.getByText("Plans Measured", { selector: "th" })).toBeInTheDocument();
     // 390 s and 1620 s through ui-kit's formatDuration (rounds to minutes)
     expect(screen.getByText("7m")).toBeInTheDocument();
     expect(screen.getByText("27m")).toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("says there is no latency rather than printing zeros when none was observed", async () => {

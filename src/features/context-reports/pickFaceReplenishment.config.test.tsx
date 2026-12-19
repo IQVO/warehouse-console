@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   pickFaceReplenishmentFunnelConfig,
@@ -85,13 +86,11 @@ describe("pickFaceReplenishmentFunnelConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
+    await reportSettled();
     await waitFor(() =>
-      expect(screen.getByText("Pick-Face Replenishment: Funnel")).toBeInTheDocument(),
+      expect(screen.getByText("Completion p95", { selector: "th" })).toBeInTheDocument(),
     );
-    await waitFor(() =>
-      expect(screen.getByRole("columnheader", { name: "Completion p95" })).toBeInTheDocument(),
-    );
-    expect(screen.getByRole("columnheader", { name: "Units Replenished" })).toBeInTheDocument();
+    expect(screen.getByText("Units Replenished", { selector: "th" })).toBeInTheDocument();
     expect(screen.getByText("Policy versions declared")).toBeInTheDocument();
     // cancelled is a count beside the funnel, not a funnel stage
     expect(screen.getByText("Cancelled", { selector: "dt" })).toBeInTheDocument();
@@ -106,7 +105,7 @@ describe("pickFaceReplenishmentFunnelConfig", () => {
     // the zero-count day has null percentiles: two no-reading cells, never "0s"
     expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("0s")).not.toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders the empty state and 'freshness unknown' before the projector applied an event", async () => {

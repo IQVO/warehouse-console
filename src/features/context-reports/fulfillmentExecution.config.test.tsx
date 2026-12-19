@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { specComplete } from "../../test/contract/complete";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import { fulfillmentThroughputConfig } from "./fulfillmentExecution.config";
 import type { FulfillmentThroughputReportDto } from "./fulfillmentExecution.config";
@@ -19,7 +21,7 @@ const FRESHNESS_URL = fulfillmentThroughputConfig.freshnessUrl;
 function reportDto(
   overrides: Partial<FulfillmentThroughputReportDto> = {},
 ): FulfillmentThroughputReportDto {
-  return {
+  return specComplete(fulfillmentThroughputConfig.reportUrl, {
     rows: [
       {
         taskType: "PICK",
@@ -32,7 +34,7 @@ function reportDto(
       },
     ],
     ...overrides,
-  };
+  });
 }
 
 describe("fulfillmentThroughputConfig", () => {
@@ -56,13 +58,11 @@ describe("fulfillmentThroughputConfig", () => {
     );
     render(<ContextReportScreen config={fulfillmentThroughputConfig} />);
 
-    await waitFor(() =>
-      expect(screen.getByText("Fulfillment: Throughput")).toBeInTheDocument(),
-    );
+    await reportSettled();
     expect(screen.getAllByText("PICK").length).toBeGreaterThan(0);
     expect(screen.getByText("station-1")).toBeInTheDocument();
     expect(screen.getAllByText("120").length).toBeGreaterThan(0);
-    expect(screen.getByText("12s behind")).toBeInTheDocument();
+    expect(await screen.findByText("12s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {
