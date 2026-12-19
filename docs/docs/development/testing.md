@@ -216,6 +216,11 @@ the three "refuses a malformed page" cases wait for msw's `response:mocked` even
 find"; a wait returns as soon as its condition holds, so passing tests pay nothing); the `timeout: 15_000` band-aid on
 `ContextsScreen.test.tsx` is gone because its cause is.
 
+After the fixes, ten full runs (611 tests) with twelve busy loops on top of the same external load were all green;
+CPU per test fell from 1281 ms to 137 ms for the sites case and from 545 ms to 77 ms for the launchpad tile cases. The
+heaviest remaining tests are the report config renders (350 to 540 CPU ms, first render of tables and charts), which
+leaves about a 9x slowdown before the 5 s budget.
+
 ## Playwright smoke scripts (manual)
 
 Both scripts drive headless Chromium against `http://localhost:5173`, so start
