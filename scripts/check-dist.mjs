@@ -98,8 +98,9 @@ if (!js.some((f) => f.text.includes("shareStrategy:`loaded-first`"))) fail("the 
 // error text, paths and URLs, so a bundled copy shows up even when minified.
 const dev = Object.keys(pkg.devDependencies ?? {}).filter((d) => !budget.buildToolDevDependencies.includes(d));
 const token = (dep) => (dep.startsWith("@") ? dep.slice(1).split("/")[0] : dep);
+const escapeRegExp = (text) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 for (const dep of dev) {
-  const named = new RegExp(`(?<![A-Za-z0-9_-])${token(dep).replace(/[.]/g, "\\.")}(?![A-Za-z0-9_-])`, "i");
+  const named = new RegExp(`(?<![A-Za-z0-9_-])${escapeRegExp(token(dep))}(?![A-Za-z0-9_-])`, "i");
   const hit = js.find((f) => named.test(f.text));
   if (hit) fail(`devDependency ${dep} is referenced in ${hit.name.slice(0, 60)}: a test-only package reached the bundle`);
 }
