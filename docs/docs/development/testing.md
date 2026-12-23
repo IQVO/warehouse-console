@@ -18,6 +18,8 @@ owns no state, and every service it reads is exercised in its own repo.
 | Layer | Tooling | How to run | Runs in CI? |
 |---|---|---|---|
 | Unit + component | Vitest 5, jsdom, Testing Library, msw | `make test` / `npm test` | yes (`test`) |
+| Property and model-based | fast-check, `*.prop.test.ts(x)` (`PBT.md`) | `npm run test:prop` (also inside `npm test`) | yes (`prop-fuzz`, 2000 cases per property); `fuzz-nightly.yml` daily |
+| Mutation | StrykerJS + `@stryker-mutator/vitest-runner` (`stryker.config.json`, `MUTATION.md`) | `make mutation` / `npm run test:mutation` | weekly (`mutation-weekly.yml`, fails below `thresholds.break` 92) |
 | Type check | `tsc -b --noEmit` | `make typecheck` / `npm run typecheck` | yes (`typecheck`) |
 | Lint | oxlint (`.oxlintrc.json`) | `make lint` / `npm run lint` | yes (`lint`) |
 | Production build | `tsc -b && vite build` | `make build` / `npm run build` | yes (`build`) |
@@ -98,6 +100,17 @@ Run one file or watch mode:
 npx vitest run src/features/floor/FloorScreen.test.tsx
 npm run test:watch
 ```
+
+## Model-based tests
+
+`PBT.md` classifies every module, following the fleet rule
+`.claude/rules/fleet/property-and-fuzz-testing.md`; its section "Model-based
+coverage" names the stateful (class A) modules and their model-based tests:
+`useFetchAllPages.model.prop.test.ts`, `OrderLifecycleScreen.model.prop.test.tsx`,
+`RemoteBoundary.model.prop.test.tsx` and `ExceptionRow.model.prop.test.tsx` run
+random command sequences against an independent model and check every result and
+invariant. StrykerJS (`MUTATION.md`) measures how many small bugs these and the
+example tests catch.
 
 ## Accessibility (axe)
 
@@ -266,6 +279,7 @@ ui-kit, then `npm ci` here.
 | `guide-lint` | `guide_lint.py`, `repo_lint.py`, `test_hook.py`, `test_repo_lint.py` | every push/PR |
 | `pinned-contracts` | `pinned_contract_gate.py` (every pin equals the producer's `develop`) and its own tests | every push/PR |
 | `test` | `npm test` (includes the accessibility, contract and smoke layers) | every push/PR |
+| `prop-fuzz` | `npm run test:prop` with `FC_RUNS=2000` | every push/PR |
 | `typecheck` | `npm run typecheck` | every push/PR |
 | `build` | `npm run build`, then `npm run check:dist` | every push/PR |
 | `docs` | in `docs/`: `npm ci`, `npm run typecheck`, `npm run build` (Node 20) | every push/PR |
