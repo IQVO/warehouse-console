@@ -29,8 +29,8 @@
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "@types/react": "^19.3.3",
-    "typescript": "~7.0.2"
+    "@types/react": "^19.3.4",
+    "typescript": "~7.1.2"
   },
   "browserslist": {
     "production": [
@@ -81,6 +81,9 @@
     "terser@5": "^5.51.3",
     "ws@7": "^7.5.14",
     "ws@8": "^8.23.0",
-    "websocket-driver@0": "^0.8.1"
+    "websocket-driver@0": "^0.8.1",
+    "domutils": "^4.1.0",
+    "parse5": "^8.1.1",
+    "es-toolkit": "^1.53.1"
   }
 }
