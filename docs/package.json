@@ -81,6 +81,9 @@
     "terser@5": "^5.51.3",
     "ws@7": "^7.5.14",
     "ws@8": "^8.23.0",
-    "websocket-driver@0": "^0.8.1"
+    "websocket-driver@0": "^0.8.1",
+    "domutils": "^4.1.0",
+    "parse5": "^8.1.1",
+    "es-toolkit": "^1.53.1"
   }
 }
