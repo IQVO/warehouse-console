@@ -46,6 +46,14 @@ built output, not under `src/`; its bite was shown by hand (testing.md, "Built b
 Static mutants (module-level constants evaluated once at import, e.g. the `NAV` table, `REMOTE_COMPONENTS`,
 `MAX_PAGES`) are ignored (`ignoreStatic`).
 
+`ignoreStatic` only drops static mutants that NO test covers. The route and endpoint tables (`REPORT_ROUTES`,
+config.ts's API path / dev port maps) are static AND covered, so StrykerJS ran them and every mutant survived: a
+statically imported module is built before the mutant is switched on (weekly full run 2026-12-19: 52 of 98
+survivors, score 86.80 under `break` 92). `src/static-tables.test.ts` re-imports those modules fresh
+(`vi.resetModules()` + dynamic import) and asserts the tables against their oracle (`/api/<context repo name>`,
+env.sh ports, route slug = the config's `contextId`): config.ts and registry.ts 100% (147/147), projected full
+score 93.7. Do the same for any new module-level table.
+
 ## CI
 
 | Where | What | Gate |
