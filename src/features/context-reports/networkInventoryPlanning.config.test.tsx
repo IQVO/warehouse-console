@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   networkInventoryStuckTransfersConfig,
@@ -82,11 +83,7 @@ describe("networkInventoryStuckTransfersConfig", () => {
     );
     render(<ContextReportScreen config={networkInventoryStuckTransfersConfig} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("Network Inventory: Stuck Transfers"),
-      ).toBeInTheDocument(),
-    );
+    await reportSettled();
     // day/state row, detections vs distinct transfers kept distinct.
     expect(screen.getAllByText("ALLOCATING").length).toBeGreaterThan(1);
     expect(screen.getAllByText("3").length).toBeGreaterThan(0);
@@ -96,10 +93,10 @@ describe("networkInventoryStuckTransfersConfig", () => {
     expect(screen.getAllByText("1h 30m").length).toBeGreaterThan(0);
     expect(screen.getAllByText("1h").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("columnheader", { name: "Distinct Transfers" }),
+      screen.getByText("Distinct Transfers", { selector: "th" }),
     ).toBeInTheDocument();
     // snake_case lag_seconds feeds the badge exactly like lagSeconds does.
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

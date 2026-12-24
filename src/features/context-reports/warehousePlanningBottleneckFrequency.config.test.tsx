@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   warehousePlanningBottleneckFrequencyConfig,
@@ -80,11 +81,7 @@ describe("warehousePlanningBottleneckFrequencyConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("Capacity Planning: Bottleneck Frequency"),
-      ).toBeInTheDocument(),
-    );
+    await reportSettled();
     await waitFor(() =>
       expect(screen.getAllByText("WH-1/SIM1").length).toBe(2),
     );
@@ -96,9 +93,9 @@ describe("warehousePlanningBottleneckFrequencyConfig", () => {
     // an empty binding_constraint is "unknown", never a blank or invented value
     expect(screen.getAllByText("unknown").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("columnheader", { name: "Share of Site's Plans" }),
+      screen.getByText("Share of Site's Plans", { selector: "th" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

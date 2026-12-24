@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config.ts";
 
 // Reuses the app's own Vite config (React plugin, etc.) rather than
@@ -38,6 +38,12 @@ export default mergeConfig(
       setupFiles: ["./src/test/setup.ts"],
       css: false,
       include: ["src/**/*.test.{ts,tsx}"],
+      // StrykerJS reruns the tests that cover a mutant, once per mutant. The a11y, contract and smoke layers add
+      // about 300 cases that each render the whole app: they judge the screens, not the logic the mutation score is
+      // taken on (MUTATION.md), and would multiply the weekly run's time. They run in `npm test` and in CI as always.
+      exclude: process.env.STRYKER_MUTATOR_WORKER
+        ? [...configDefaults.exclude, "**/*.a11y.test.*", "**/*.smoke.test.*", "**/*.contract.test.*"]
+        : configDefaults.exclude,
     },
   }),
 );

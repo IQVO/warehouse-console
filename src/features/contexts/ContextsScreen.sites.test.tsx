@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
 import { SERVICE_BASE_URL } from "../../config";
+import { invalidOnPurpose } from "../../test/contract/fixtureGuard";
 import { ContextsScreen } from "./ContextsScreen";
 
 // facility-layout GET /sites answers {items,nextCursor} since 2026-11-01
 // (REST guideline 5.2); the Facility tile badge counts every site.
-const site = (siteCode: string) => ({ siteCode, name: `Site ${siteCode}`, status: "Active" });
+const site = (siteCode: string) => ({ siteCode, name: `Site ${siteCode}`, status: "Active", siteRole: "NON_SORTABLE_FC" });
 
 function stubPick(): void {
   server.use(
@@ -16,6 +17,28 @@ function stubPick(): void {
       HttpResponse.json({ taskType: "PICK", depth: 3 }),
     ),
   );
+}
+
+// One cheap lookup of the Facility tile. `getByRole("link", { name: /Facility/ })` computes the accessible name of
+// every link on the launchpad (about 60 CPU ms warm, 370 cold) and `waitFor` re-runs it on every DOM mutation and
+// every 50 ms tick: on a loaded runner that polling alone outlasts the 5 s test budget.
+const facilityTile = (): HTMLElement => screen.getByText("facility-layout").closest("a") as HTMLElement;
+
+/** Resolves when msw has delivered a response for `path`; the listener is removed again (the shared guard keeps its own). */
+function responseDelivered(path: string): Promise<void> {
+  return new Promise((resolve) => {
+    const listener = ({ request }: { request: Request }) => {
+      if (new URL(request.url).pathname !== path) return;
+      server.events.removeListener("response:mocked", listener);
+      resolve();
+    };
+    server.events.on("response:mocked", listener);
+  });
+}
+
+/** A few macrotask turns, inside act, for the consumer to read a delivered body and re-render. */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 5; i++) await act(async () => new Promise((r) => setTimeout(r, 0)));
 }
 
 function renderScreen(): void {
@@ -45,7 +68,7 @@ describe("ContextsScreen Facility badge (paged GET /sites)", () => {
     );
     renderScreen();
 
-    await waitFor(() => expect(screen.getByRole("link", { name: /Facility/ })).toHaveTextContent("5 sites"));
+    await waitFor(() => expect(facilityTile()).toHaveTextContent("5 sites"));
     expect(cursors).toEqual([null, "c1", "c2"]);
   });
 
@@ -58,8 +81,8 @@ describe("ContextsScreen Facility badge (paged GET /sites)", () => {
     );
     renderScreen();
 
-    await waitFor(() => expect(screen.getByRole("link", { name: /Facility/ })).toHaveTextContent("1 site"));
-    expect(screen.getByRole("link", { name: /Facility/ })).not.toHaveTextContent("1 sites");
+    await waitFor(() => expect(facilityTile()).toHaveTextContent("1 site"));
+    expect(facilityTile()).not.toHaveTextContent("1 sites");
   });
 
   it("shows an empty-but-valid page as 0 sites", async () => {
@@ -69,7 +92,7 @@ describe("ContextsScreen Facility badge (paged GET /sites)", () => {
     );
     renderScreen();
 
-    await waitFor(() => expect(screen.getByRole("link", { name: /Facility/ })).toHaveTextContent("0 sites"));
+    await waitFor(() => expect(facilityTile()).toHaveTextContent("0 sites"));
   });
 
   it.each([
@@ -78,19 +101,16 @@ describe("ContextsScreen Facility badge (paged GET /sites)", () => {
     ["items null", { items: null }],
   ])("refuses %s instead of reading it as a count", async (_name, body) => {
     stubPick();
-    let hits = 0;
-    server.use(
-      http.get(`${SERVICE_BASE_URL.facilityLayout}/sites`, () => {
-        hits += 1;
-        return HttpResponse.json(body);
-      }),
-    );
+    invalidOnPurpose("the console must refuse a /sites body that is not the {items,nextCursor} page the producer promises");
+    server.use(http.get(`${SERVICE_BASE_URL.facilityLayout}/sites`, () => HttpResponse.json(body)));
+    const delivered = responseDelivered("/sites");
     renderScreen();
 
-    await waitFor(() => expect(hits).toBeGreaterThan(0));
-    // Let the response settle; the badge must stay absent, never "0 sites" / "undefined sites".
-    await new Promise((r) => setTimeout(r, 50));
-    expect(screen.getByRole("link", { name: /Facility/ })).not.toHaveTextContent(/\d+ sites?\b/);
-    expect(screen.getByRole("link", { name: /Facility/ })).not.toHaveTextContent("undefined");
+    // Wait for the response itself (not for a fixed delay), then let the consumer read it: the badge must stay
+    // absent, never "0 sites" / "undefined sites".
+    await delivered;
+    await settle();
+    expect(facilityTile()).not.toHaveTextContent(/\d+ sites?\b/);
+    expect(facilityTile()).not.toHaveTextContent("undefined");
   });
 });

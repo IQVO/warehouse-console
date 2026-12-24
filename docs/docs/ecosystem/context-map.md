@@ -91,7 +91,7 @@ there rather than as a separate service.
 ## No shared database, ever
 
 Every cross-service view this shell renders goes through a REST API call at
-`<apiOrigin>/api/<context>` (Kong, `http://localhost:8000`, in the kind
+`<apiOrigin>/api/<context>` (Kong, `http://localhost:8000`, in the k3s
 cluster) — to `warehouse-ops-agent` for the cross-cutting screens, and to
 fulfillment-execution and facility-layout for the two launchpad badges. There is no database this repo
 reads from directly, and there never will be.

@@ -1,7 +1,7 @@
 # Makefile for warehouse-console: thin wrappers over npm so `make check` works in every fleet repo.
-.PHONY: help install lint typecheck test build check check-all
+.PHONY: help install lint typecheck test build check check-all mutation
 help:
-	@echo "targets: install lint typecheck test build check check-all check-fast guide-lint harness-test"
+	@echo "targets: install lint typecheck test build check check-all check-fast guide-lint harness-test mutation"
 install:
 	npm ci
 lint:
@@ -13,6 +13,9 @@ test:
 build:
 	npm run build
 check: lint typecheck test build
+# StrykerJS mutation run (incremental; see MUTATION.md). Not part of `check`: it takes minutes.
+mutation:
+	npm run test:mutation
 check-all: check
 
 # --- agent harness (harness-template v3) -----------------------------------

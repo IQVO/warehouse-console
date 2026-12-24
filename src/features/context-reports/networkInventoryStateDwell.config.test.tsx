@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { REPORTS_BASE_URL } from "../../config";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import {
   networkInventoryStateDwellConfig,
@@ -66,13 +67,11 @@ describe("networkInventoryStateDwellConfig", () => {
     );
     render(<ContextReportScreen config={config} />);
 
+    await reportSettled();
     await waitFor(() =>
-      expect(screen.getByText("Network Inventory: State Dwell")).toBeInTheDocument(),
+      expect(screen.getByText("Saga Age p95", { selector: "th" })).toBeInTheDocument(),
     );
-    await waitFor(() =>
-      expect(screen.getByRole("columnheader", { name: "Saga Age p95" })).toBeInTheDocument(),
-    );
-    expect(screen.getByRole("columnheader", { name: "State Left" })).toBeInTheDocument();
+    expect(screen.getByText("State Left", { selector: "th" })).toBeInTheDocument();
     // 200 s -> 3m, 601.25 s -> 10m (ui-kit formatDuration rounds to minutes)
     expect(screen.getByText("3m")).toBeInTheDocument();
     expect(screen.getByText("10m")).toBeInTheDocument();

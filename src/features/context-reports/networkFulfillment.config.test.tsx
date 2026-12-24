@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/mocks/server";
+import { reportSettled } from "../../test/reportScreen";
 import { ContextReportScreen } from "./ContextReportScreen";
 import { networkFulfillmentReportConfig } from "./networkFulfillment.config";
 import type { NetworkFulfillmentReportDto } from "./networkFulfillment.config";
@@ -70,11 +71,7 @@ describe("networkFulfillmentReportConfig", () => {
     );
     render(<ContextReportScreen config={networkFulfillmentReportConfig} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText("Network Fulfillment: Acknowledgement & Translation"),
-      ).toBeInTheDocument(),
-    );
+    await reportSettled();
     // received / acknowledged appear in the funnel readout and the table.
     expect(screen.getAllByText("137").length).toBeGreaterThan(0);
     expect(screen.getAllByText("121").length).toBeGreaterThan(0);
@@ -85,9 +82,9 @@ describe("networkFulfillmentReportConfig", () => {
     expect(screen.getAllByText("3").length).toBeGreaterThan(0);
     // avgAcknowledgementLatencySeconds rendered as a duration.
     expect(screen.getAllByText("1h 30m").length).toBeGreaterThan(0);
-    expect(screen.getByRole("columnheader", { name: "Deadlines Missed" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Submission Failed" })).toBeInTheDocument();
-    expect(screen.getByText("30s behind")).toBeInTheDocument();
+    expect(screen.getByText("Deadlines Missed", { selector: "th" })).toBeInTheDocument();
+    expect(screen.getByText("Submission Failed", { selector: "th" })).toBeInTheDocument();
+    expect(await screen.findByText("30s behind")).toBeInTheDocument();
   });
 
   it("renders one error card on a whole-request failure, no fabricated numbers", async () => {

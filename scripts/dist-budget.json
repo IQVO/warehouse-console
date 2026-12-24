@@ -1,0 +1,29 @@
+{
+  "_doc": "Budgets for scripts/check-dist.mjs, in bytes, measured on `npm run build` output (2026-12): App 116426 (gzip 19925), react-dom client 209818, react-router-dom 205588, Module Federation runtime 65655, ui-kit 21177, whole JS 781617 (gzip 237363), CSS 18474. Each budget is the measurement plus about 20%. Raising one is a decision to take in review with the reason in the commit, never a way to get CI green.",
+  "totalJs": { "bytes": 950000, "gzip": 290000 },
+  "css": { "bytes": 24000 },
+  "defaultChunk": { "bytes": 30000, "gzip": 12000 },
+  "chunks": [
+    { "name": "app code", "match": "^App-", "bytes": 140000, "gzip": 25000 },
+    { "name": "react-dom/client (shared)", "match": "loadShare__react_mf_2_dom_mf_1_client", "bytes": 252000, "gzip": 78000 },
+    { "name": "react-router-dom (shared)", "match": "loadShare__react_mf_2_router_mf_2_dom", "bytes": 247000, "gzip": 78000 },
+    { "name": "Module Federation runtime", "match": "^dist-", "bytes": 80000, "gzip": 24000 },
+    { "name": "ui-kit", "match": "^ui-kit\\.es-", "bytes": 26000, "gzip": 8500 },
+    { "name": "remote entry", "match": "REMOTE_ENTRY_ID", "bytes": 21000, "gzip": 7000 },
+    { "name": "react (shared)", "match": "loadShare__react__loadShare", "bytes": 17000, "gzip": 6500 },
+    { "name": "federation SSR loader", "match": "^ssrEntryLoader-", "bytes": 14500, "gzip": 5800 }
+  ],
+  "singletons": { "react": 1, "react-dom (client)": 1, "react-dom": 1, "react-router-dom": 1 },
+  "singletonMarkers": {
+    "react": "isReactComponent={}",
+    "react-dom (client)": "hydrateRoot",
+    "react-dom": "unstable_batchedUpdates",
+    "react-router-dom": "inside another <Router>"
+  },
+  "sharedSingletons": ["react", "react-dom", "react-router-dom", "@warehouse/ui-kit"],
+  "buildToolDevDependencies": [
+    "@module-federation/vite", "@types/node", "@types/react", "@types/react-dom", "@vitejs/plugin-react",
+    "oxlint", "typescript", "vite"
+  ],
+  "testOnlyStrings": ["unit test stub"]
+}

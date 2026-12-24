@@ -30,7 +30,7 @@ jobs:
           repository: IQVO/warehouse-ui-kit
           ref: develop
           path: warehouse-ui-kit
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - run: npm ci && npm run build
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       # A PR whose only .ts changes are ignored by .oxlintrc.file-length.json (docs/**, *.d.ts, tests) must
@@ -97,7 +97,28 @@ jobs:
       - run: python3 scripts/harness/repo_lint.py
       - run: python3 scripts/harness/test_hook.py
       - run: python3 scripts/harness/test_red_issue.py
+      - run: python3 scripts/harness/test_pinned_consumers.py
       - run: python3 scripts/harness/test_repo_lint.py
+
+
+  # The REST producers' specs the console reads are pinned under contracts/ (byte copies, see contracts/pinned.json);
+  # src/contract/ holds the console's readers and types against those copies. `npm test` proves the console against the
+  # COPY: this job proves the copy still equals the producer's develop, so a producer change that breaks a console reader
+  # cannot hide behind a stale pin (exit 1 = stale pin, refresh it and fix what src/contract/ then reports; exit 2 = a
+  # producer could not be read, which is not a pass).
+  pinned-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Pins equal the producers' develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/harness/pinned_contract_gate.py
+      - name: The gate's own tests
+        run: python3 scripts/harness/test_pinned_contract_gate.py
 
 
   test:
@@ -111,7 +132,7 @@ jobs:
           repository: IQVO/warehouse-ui-kit
           ref: develop
           path: warehouse-ui-kit
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - run: npm ci && npm run build
@@ -122,7 +143,40 @@ jobs:
       # split web/API edge; same install the verify-routes workflow uses.
       - run: npx playwright install --with-deps chromium
         working-directory: warehouse-console
+      # Includes the layers added with the kit: accessibility (*.a11y.test.tsx, axe over every route, state and shell
+      # component), consumer contract (src/contract/*.contract.test.*, the console's reads against the pinned producer
+      # specs, and every mocked body against them), and route/nav smoke (*.smoke.test.tsx). All three fail on any
+      # console.error during a render (src/test/strictConsole.ts).
       - run: npm test
+        working-directory: warehouse-console
+
+  # Property-based tests (fast-check, fleet rule property-and-fuzz-testing): the same *.prop.test.ts(x)
+  # files `npm test` already runs at 200 cases, here at 2000 per property. A failure prints the seed
+  # and the shrunk counterexample; replay with FC_SEED=<seed>. The nightly workflow fuzz-nightly.yml
+  # runs them at 50000.
+  prop-fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: warehouse-console
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: IQVO/warehouse-ui-kit
+          ref: develop
+          path: warehouse-ui-kit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+      - run: npm ci && npm run build
+        working-directory: warehouse-ui-kit
+      - run: npm ci
+        working-directory: warehouse-console
+      - name: Property tests (FC_RUNS=2000)
+        env:
+          FC_RUNS: "2000"
+        run: npm run test:prop
         working-directory: warehouse-console
 
   typecheck:
@@ -136,7 +190,7 @@ jobs:
           repository: IQVO/warehouse-ui-kit
           ref: develop
           path: warehouse-ui-kit
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - run: npm ci && npm run build
@@ -157,7 +211,7 @@ jobs:
           repository: IQVO/warehouse-ui-kit
           ref: develop
           path: warehouse-ui-kit
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - run: npm ci && npm run build
@@ -165,6 +219,10 @@ jobs:
       - run: npm ci
         working-directory: warehouse-console
       - run: npm run build
+        working-directory: warehouse-console
+      # The BUILT output, not the sources: chunk size budgets, one copy of react / react-dom / react-router-dom, the
+      # federation singletons intact, nothing dev-only or test-only bundled (scripts/check-dist.mjs, scripts/dist-budget.json).
+      - run: npm run check:dist
         working-directory: warehouse-console
 
   docs:
@@ -174,7 +232,7 @@ jobs:
         working-directory: docs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "20"
           cache: npm
@@ -212,7 +270,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e
         with:
           version: v3.16.4
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -261,6 +319,7 @@ jobs:
           load: true
           tags: warehouse-console:scan
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Trivy scan (SARIF, always uploaded)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
@@ -272,7 +331,7 @@ jobs:
           severity: 'CRITICAL,HIGH,MEDIUM'
           ignore-unfixed: true
       - name: Upload Trivy SARIF to Security tab
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
@@ -286,14 +345,102 @@ jobs:
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
 
+  # Mutation testing (StrykerJS, fleet standard section 4; see MUTATION.md): how many deliberately injected bugs
+  # in src/ the unit, property and model-based tests notice. Incremental: restores reports/stryker-incremental.json
+  # from this branch's cache, else develop's (saved by mutation-weekly.yml), and re-tests only mutants in changed
+  # code or covered by changed tests. Fails when the score is below thresholds.break in stryker.config.json.
+  mutation:
+    # PR-only: develop gets the full run from mutation-weekly.yml (it saves the incremental cache this job restores).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: warehouse-console
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: IQVO/warehouse-ui-kit
+          ref: develop
+          path: warehouse-ui-kit
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: warehouse-console/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: warehouse-ui-kit
+      - run: npm ci
+        working-directory: warehouse-console
+      - name: Restore the incremental mutation result (this branch, else develop)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: warehouse-console/reports/stryker-incremental.json
+          key: stryker-incremental-${{ github.head_ref }}-${{ github.run_id }}
+          restore-keys: |
+            stryker-incremental-${{ github.head_ref }}-
+            stryker-incremental-develop-
+      - run: npx stryker run --incremental
+        working-directory: warehouse-console
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mutation-report
+          path: warehouse-console/reports/mutation/
+          if-no-files-found: ignore
+
+  # ============================================================
+  # CLASSIFICATION: MERGE GATE (aggregate verdict)
+  # ============================================================
+  # One verdict over every job that guards a merge or a publish. The publish jobs depend on this
+  # job alone, so a new sensor is added to `needs` here once and the publish gate follows.
+  # A job that did not run by design (helm-lint, spec-breaking, trivy-scan and mutation are PR-only)
+  # counts as passed; a failed or cancelled one fails the gate with a line naming it. `if:
+  # always()` is what makes the gate report instead of being skipped when a sensor is red.
+  # The weekly full mutation run (mutation-weekly.yml) is not part of it: it reports through `harness:red`.
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    needs:
+      - lint
+      - file-length
+      - guide-lint
+      - pinned-contracts
+      - test
+      - prop-fuzz
+      - typecheck
+      - build
+      - docs
+      - trivy-fs-scan
+      - helm-lint
+      - trivy-scan
+      - mutation
+    steps:
+      - name: Every needed job passed or was skipped by design
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          bad=$(jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"' <<<"$NEEDS")
+          if [ -n "$bad" ]; then
+            while IFS= read -r line; do
+              echo "::error::${line%%=*} finished ${line#*=}: open that job's log; this gate only aggregates."
+            done <<<"$bad"
+            exit 1
+          fi
+          echo "All needed jobs passed or were skipped by design."
+
   # ============================================================
   # CLASSIFICATION: PUBLISH (Docker image) -- push-to-main only
   # ============================================================
   docker-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [lint, test, typecheck, build, docs]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci-gate]
+    if: ${{ !cancelled() && needs.ci-gate.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: read
       packages: write
@@ -311,7 +458,7 @@ jobs:
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - name: Log in to GHCR
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -329,15 +476,16 @@ jobs:
             ghcr.io/iqvo/warehouse-console:latest
             ghcr.io/iqvo/warehouse-console:${{ env.SHORT_SHA }}
           cache-from: type=gha
+          no-cache-filters: runtime
           cache-to: type=gha,mode=max
       - name: Install cosign
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
       - name: Sign the published image (keyless, GitHub OIDC identity)
         run: |
           cosign sign --yes \
             ghcr.io/iqvo/warehouse-console@${{ steps.build.outputs.digest }}
       - name: Generate SBOM (SPDX) for the published image
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56
         with:
           image: ghcr.io/iqvo/warehouse-console@${{ steps.build.outputs.digest }}
           format: spdx-json
@@ -355,19 +503,19 @@ jobs:
           path: sbom.spdx.json
           retention-days: 90
 
+  # ============================================================
+  # CLASSIFICATION: PUBLISH (GitHub release + Helm chart) -- push-to-main only
+  # ============================================================
   # Cuts a GitHub Release (+ matching git tag + versioned Docker tag) on every
   # merge to main. Runs only after docker-publish actually succeeded, so a
   # release always points at an image that is genuinely live on GHCR.
   # Versioning: simple auto-increment patch (vX.Y.Z -> vX.Y.(Z+1)), starting
   # at v0.1.0 if no tag exists yet. No commit-message parsing.
-  # ============================================================
-  # CLASSIFICATION: PUBLISH (GitHub release + Helm chart) -- push-to-main only
-  # ============================================================
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [docker-publish]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.docker-publish.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: write
       packages: write
@@ -392,7 +540,7 @@ jobs:
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - name: Log in to GHCR
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -423,7 +571,7 @@ jobs:
           git tag ${{ steps.version.outputs.version }}
           git push origin ${{ steps.version.outputs.version }}
       - name: Create GitHub release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5
         with:
           tag_name: ${{ steps.version.outputs.version }}
           generate_release_notes: true

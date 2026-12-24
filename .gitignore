@@ -29,3 +29,7 @@ dist-ssr
 
 # Developer-local runtime config for `npm run dev` (see README); never committed.
 public/config.json
+
+# StrykerJS mutation reports, incremental baseline and sandbox (see MUTATION.md)
+reports/
+.stryker-tmp/

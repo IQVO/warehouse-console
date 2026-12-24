@@ -96,7 +96,7 @@ screen only once that endpoint is merged. `/product-master` is the product-maste
 mounted the same way under the `/product-master/*` splat route for its own relative sub-routes
 (`register`, `products/:sku`, `products/:sku/packaging`: pack levels, GTINs and eaches per pack, with declare, retire and a GTIN lookup); its Contexts tile is "Product Master" and the remote calls
 `/api/product-master` on Kong. product-master has no Bounded Context Report screen here: its
-`product-reports` service (master data quality, product-master ADR 0006) runs in the kind
+`product-reports` service (master data quality, product-master ADR 0006) runs in the k3s
 cluster, but its Kong route `/api/product-master/reports/*` currently answers 404 because the
 `/api/product-master` route shadows it. `/network-inventory` is the network-inventory-planning remote
 (federation container `nip_mfe`, served at `/mfes/network-inventory-planning/`, dev port 5192),
@@ -126,7 +126,12 @@ domain model to describe (no aggregates, no endpoints it publishes), so there is
 spec here. Each bounded-context service publishes its own OpenAPI (HTTP) and AsyncAPI (Kafka)
 definitions in its own repo; `console-bff`'s report-envelope shape is documented in
 `warehouse-ops-agent`'s ADR-0002/ADR-0003 rather than as a formal spec, since it is a
-console-only read layer, not a public API.
+console-only read layer, not a public API (warehouse-ops-agent's own `apis/openapi.yaml` types those reads as
+free-form `GenericJSON`).
+
+What it DOES keep is the other side of the contract: byte copies of the producer specs it reads, under `contracts/`
+(`contracts/pinned.json`; CI job `pinned-contracts` fails when one differs from the producer's `develop`), against
+which `src/contract/` holds every URL, fixture and response type the console uses.
 
 ## Disclaimer
 
@@ -148,8 +153,8 @@ The full documentation site is published at <https://iqvo.github.io/warehouse-co
 - Operations: [configuration](docs/docs/operations/configuration.md) (`/config.json`,
   remotes, nginx, Helm values), [runbook](docs/docs/operations/runbook.md),
   [troubleshooting](docs/docs/operations/troubleshooting.md)
-- Development: [testing](docs/docs/development/testing.md) (Vitest, Playwright smoke
-  scripts, CI jobs)
+- Development: [testing](docs/docs/development/testing.md) (Vitest, accessibility, consumer
+  contract and route smoke layers, bundle budget, Playwright smoke scripts, CI jobs)
 - Ecosystem: [context map](docs/docs/ecosystem/context-map.md),
   [consuming the fleet](docs/docs/ecosystem/consuming-the-fleet.md)
 - Decisions: [ADR index](docs/docs/adr/index.md)
@@ -227,7 +232,7 @@ analytics setup has created the run-scoped facts. Set `ARTIFACT_DIR` to choose w
 HARs, request logs, console logs, screenshots and failure traces are written (default:
 `/tmp/warehouse-console-cluster-verify`).
 
-Cluster CI jobs can invoke the same gate in the runner that owns the kind cluster with
+Cluster CI jobs can invoke the same gate in the runner that owns the k3s cluster with
 the checked-in composite action. The caller must first check out `warehouse-console`
 and `warehouse-ui-kit` as siblings and deploy/seed the cluster; the action deliberately
 does not mutate cluster workloads:

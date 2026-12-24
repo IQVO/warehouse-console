@@ -84,7 +84,7 @@ remote also reads to build its own API base.
 ```
 
 `apiOrigin` must be a bare origin (scheme + host + port, no path). Every
-context is then addressed as `<apiOrigin>/api/<context>` — in the kind
+context is then addressed as `<apiOrigin>/api/<context>` — in the k3s
 cluster that is Kong on `http://localhost:8000`, a different origin from the
 Nginx web gateway on `http://localhost` that serves the shell and the
 remotes. Neither edge proxies to the other.

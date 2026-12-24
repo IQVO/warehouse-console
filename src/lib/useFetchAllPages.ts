@@ -82,7 +82,13 @@ export function useFetchAllPages<T>(url: string | null, opts?: { pollMs?: number
   }, [url]);
 
   useEffect(() => {
-    if (!url) return;
+    if (!url) {
+      // The caller turned the collection off (url -> null) while a walk may be in flight: invalidate
+      // it, or its late answer would land as the data of a url nobody is asking for any more.
+      requestId.current++;
+      abortRef.current?.abort();
+      return;
+    }
     // eslint-disable-next-line react/set-state-in-effect
     void run();
     if (!pollMs) return;
