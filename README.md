@@ -83,6 +83,11 @@ read the new `pfr-reports` / `ti-reports` readers; both use the context-level
 `GET /reports/freshness`. Their web remotes are NOT registered in this shell yet (both
 `web/` builds currently claim dev port 5195, and neither has a gateway route in warehouse-infra).
 
+workforce-scheduling's reports have a screen set of their own, `/reports/workforce-scheduling`
+(KPI summary) and `/reports/workforce-scheduling-{coverage,stability,adherence,flex,overtime}`
+(`src/features/scheduling-reports/`, dev port 8136, docs ADR 0003): they take a site and a window,
+page by cursor, and show aggregates of heads only.
+
 Everything else (`/order-management`, `/inventory`, `/planning`, `/fulfillment`, `/workforce`,
 `/facility`, `/process-path`, `/labor`, `/network-fulfillment`, `/capacity`, `/product-master`, `/network-inventory`, `/inbound-receiving`) is a Module Federation remote owned
 by that bounded context's own repo, reachable from the Contexts launchpad — this shell only

@@ -226,3 +226,32 @@ Navigation (the `NAV` list in `src/App.tsx`, its remote prefixes generated from
 `src/remotes-manifest.json`): the top bar has five items — Floor, Order
 Lifecycle, WMS Dashboard, WES Dashboard, Contexts. "Contexts" is also
 highlighted on `/reports/...` and on every remote prefix.
+
+## `scheduling-reports` — workforce-scheduling's KPI reports
+
+`src/features/scheduling-reports/` is a second report family next to `context-reports`
+(see `docs/docs/adr/0003-scheduling-reports-are-aggregates-only.md`): workforce-scheduling's
+reports need a site, a window and a cursor from the operator, which a `ContextReportConfig`
+(one fixed URL) cannot carry. `SCHEDULING_REPORT_ROUTES` (`registry.tsx`) is the one list
+behind the six static routes in `App.tsx`, the sibling links above each screen and the tests.
+
+| Slug | Screen | Reads (the context's own reports service) |
+|---|---|---|
+| `workforce-scheduling` | KPI summary: every KPI and the overtime share | `GET /reports/summary` |
+| `workforce-scheduling-coverage` | Coverage per shift date and path | `GET /reports/coverage` |
+| `workforce-scheduling-stability` | Late changes per ISO week | `GET /reports/stability` |
+| `workforce-scheduling-adherence` | No-show, late and miss rate per shift date and shift | `GET /reports/adherence` |
+| `workforce-scheduling-flex` | VET fill rate and VTO uptake per shift date | `GET /reports/flex` |
+| `workforce-scheduling-overtime` | Overtime share, shown as not available with the producer's reason | `GET /reports/summary` |
+
+All six also read `GET /reports/freshness` (`{ last_event_at, lag_seconds }`). The site and
+window live in the address (`?site=&from=&to=`, default two weeks either side of today) and
+nothing is requested until the producer would accept them. A list asks for 100 rows and
+follows `nextCursor` only on "Show more" (at most 20 pages), repeating the site and window.
+States: loading, error card, empty, populated, and a freshness banner when the projection
+trails the stream by more than 120 s, cannot be read, or has applied no event. A rate is the
+producer's, written beside the counts it is a share of; `null` is the dash; the overtime
+share is never `0%`. No screen names, filters, sorts or ranks an associate: the only controls
+are the site and window. The pin is `contracts/workforce-scheduling/openapi-reports.yaml`;
+`src/contract/schedulingReports.contract.test.tsx` and `schedulingAggregates.contract.test.tsx`
+hold the console's types and the aggregate-only rule against it.

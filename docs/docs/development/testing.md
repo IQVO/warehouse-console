@@ -247,7 +247,8 @@ Both exit `1` on any collected error.
   `/process-path`, `/labor`, `/network-fulfillment`, `/capacity`,
   `/product-master`, `/network-inventory`, `/inbound-receiving`, every
   `/reports/<slug>` in `REPORT_ROUTES` (each must show its own report
-  heading), `/reports/no-such-context` and `/no-such-screen` (both must show
+  heading), the six `/reports/workforce-scheduling*` screens (each shows its
+  heading and asks for a site), `/reports/no-such-context` and `/no-such-screen` (both must show
   "Page not found"). On each it asserts the expected text, that the nav still
   renders, and records page errors and failed requests. It then clicks the
   Contexts nav link and fails on a full document navigation. It needs every
@@ -259,7 +260,7 @@ Both exit `1` on any collected error.
   remote error card ("This module is unavailable right now") fails.
   `scripts/verify-all-routes.test.cjs` fails when a manifest remote is
   missing from the list; `src/remotes-manifest.test.tsx` covers the
-  `REPORT_ROUTES` slugs.
+  `REPORT_ROUTES` and `SCHEDULING_REPORT_ROUTES` slugs.
 - **`npm run verify:dashboards`** needs only the shell's dev server: it
   intercepts `**/console/reports/wms*` and `**/console/reports/wes*` and
   checks three states — all sections available (charts draw real geometry),

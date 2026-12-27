@@ -58,6 +58,7 @@ const sidebars: SidebarsConfig = {
       items: [
         'adr/0001-shell-owns-cross-cutting-screens-only',
         'adr/0002-scheduled-shift-key-is-tolerated-not-modelled',
+        'adr/0003-scheduling-reports-are-aggregates-only',
       ],
     },
   ],
