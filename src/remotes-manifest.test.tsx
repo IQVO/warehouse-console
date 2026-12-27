@@ -7,6 +7,7 @@ import { server } from "./test/mocks/server";
 import { SERVICE_BASE_URL } from "./config";
 import { App } from "./App";
 import { REPORT_ROUTES } from "./features/context-reports/registry";
+import { SCHEDULING_REPORT_ROUTES } from "./features/scheduling-reports/registry";
 import { REMOTES, REMOTE_ROUTE_PREFIXES, federationRemotes } from "./remotes-manifest";
 import { REMOTE_COMPONENTS } from "./shell/remoteComponents";
 
@@ -130,7 +131,7 @@ describe("verify:routes coverage of the report registry", () => {
   );
 
   it("covers every registered report slug plus an unknown slug", () => {
-    for (const { path } of REPORT_ROUTES) {
+    for (const { path } of [...REPORT_ROUTES, ...SCHEDULING_REPORT_ROUTES]) {
       expect(script).toContain(`path: "/reports/${path}"`);
     }
     expect(script).toContain('path: "/reports/no-such-context"');

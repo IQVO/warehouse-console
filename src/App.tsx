@@ -7,6 +7,8 @@ import { WmsDashboardScreen } from "./features/wms-dashboard/WmsDashboardScreen"
 import { WesDashboardScreen } from "./features/wes-dashboard/WesDashboardScreen";
 import { NotFoundScreen } from "./features/not-found/NotFoundScreen";
 import { ContextReportRouteScreen } from "./features/context-reports/ContextReportRouteScreen";
+import { SCHEDULING_REPORT_ROUTES } from "./features/scheduling-reports/registry";
+import { SchedulingReportRouteScreen } from "./features/scheduling-reports/SchedulingReportRoute";
 import { RemoteBoundary } from "./shell/RemoteBoundary";
 import { RouterLink } from "./shell/RouterLink";
 import { remoteComponent } from "./shell/remoteComponents";
@@ -74,6 +76,12 @@ function Shell() {
               <RemoteBoundary label={remote.label} component={remoteComponent(remote.name)} />
             }
           />
+        ))}
+        {/* workforce-scheduling's reports take a site, a window and a cursor from the operator, which a
+            ContextReportScreen (one fixed URL per config) cannot: they have their own list, and these static
+            routes rank above the dynamic one below. */}
+        {SCHEDULING_REPORT_ROUTES.map((entry) => (
+          <Route key={entry.path} path={`/reports/${entry.path}`} element={<SchedulingReportRouteScreen entry={entry} />} />
         ))}
         <Route path="/reports/:context" element={<ContextReportRouteScreen />} />
         {/* Unmatched URLs used to render the chrome around an empty

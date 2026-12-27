@@ -58,6 +58,14 @@ const routes = [
   { path: "/reports/network-inventory-planning-rebalance-runs", label: "report:network-inventory-planning-rebalance-runs", expect: /Network Inventory: Rebalance Runs/i },
   { path: "/reports/pick-face-replenishment", label: "report:pick-face-replenishment", expect: /Pick-Face Replenishment: Funnel/i },
   { path: "/reports/task-interleaving", label: "report:task-interleaving", expect: /Task Interleaving: Hint Adoption/i },
+  // workforce-scheduling's reports have a screen set of their own (src/features/scheduling-reports/): no site is chosen here, so
+  // each shows its title and asks for one.
+  { path: "/reports/workforce-scheduling", label: "report:workforce-scheduling", expect: /Workforce Scheduling: KPI Summary/i },
+  { path: "/reports/workforce-scheduling-coverage", label: "report:workforce-scheduling-coverage", expect: /Workforce Scheduling: Coverage/i },
+  { path: "/reports/workforce-scheduling-stability", label: "report:workforce-scheduling-stability", expect: /Workforce Scheduling: Schedule Stability/i },
+  { path: "/reports/workforce-scheduling-adherence", label: "report:workforce-scheduling-adherence", expect: /Workforce Scheduling: Adherence/i },
+  { path: "/reports/workforce-scheduling-flex", label: "report:workforce-scheduling-flex", expect: /Workforce Scheduling: Flex Offers/i },
+  { path: "/reports/workforce-scheduling-overtime", label: "report:workforce-scheduling-overtime", expect: /Workforce Scheduling: Overtime Share/i },
   // An unknown report slug falls through to the shell's own 404 screen.
   { path: "/reports/no-such-context", label: "report:404", expect: /Page not found/i },
   // An unmatched URL must explain itself, not render empty chrome.

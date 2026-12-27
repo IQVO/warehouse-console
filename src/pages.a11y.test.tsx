@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { REPORT_ROUTES } from "./features/context-reports/registry";
+import { SCHEDULING_REPORT_ROUTES } from "./features/scheduling-reports/registry";
 import { REMOTES } from "./remotes-manifest";
 import { a11yViolations, describeViolations } from "./test/a11y";
 import { allowConsoleError } from "./test/strictConsole";
@@ -116,6 +117,18 @@ describe("context report routes", () => {
   const cases = REPORT_ROUTES.flatMap(({ path }) => STATES.map((state) => [path, state] as const));
   it.each(cases)("/reports/%s, %s state", async (slug, state) => {
     await expectAccessiblePage(`/reports/${slug}`, state);
+  });
+});
+
+describe("workforce-scheduling report routes", () => {
+  // Without a site nothing is requested (the screen asks for one); with a site the four states of the backends apply.
+  const ASKED = "?site=WH1&from=2027-01-04&to=2027-01-10";
+  const cases = SCHEDULING_REPORT_ROUTES.flatMap(({ path }) => [
+    [`/reports/${path}`, "data"] as const,
+    ...STATES.map((state) => [`/reports/${path}${ASKED}`, state] as const),
+  ]);
+  it.each(cases)("%s, %s state", async (path, state) => {
+    await expectAccessiblePage(path, state);
   });
 });
 
