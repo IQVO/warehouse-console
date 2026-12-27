@@ -229,6 +229,27 @@ describe.each(CASES)("$title", ({ slug, title, kind, row, other, empty, shown })
   });
 });
 
+describe("a bounded read", () => {
+  it("stops offering more after 20 pages, says so, and keeps what it read", async () => {
+    const user = userEvent.setup();
+    const seen = serveReportBy("coverage", (q) => {
+      const n = Number(q.get("cursor")?.slice(1) ?? 0);
+      return { items: [coverageRow({ path_id: `P${n}` })], nextCursor: `c${n + 1}` };
+    });
+    open("workforce-scheduling-coverage");
+    await reportSettled();
+    for (let page = 1; page < 20; page++) {
+      await user.click(screen.getByRole("button", { name: "Show more" }));
+      await waitFor(() => expect(seen).toHaveLength(page + 1));
+    }
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Show more" })).toBeNull());
+    expect(seen).toHaveLength(20);
+    expect(seen.at(-1)!.get("cursor")).toBe("c19");
+    expect(screen.getByText(/20 rows shown\. Stopped after 2,000 rows: narrow the window to see the rest\./)).toBeInTheDocument();
+    expect(screen.getAllByRole("row")).toHaveLength(21);
+  });
+});
+
 describe("nulls and zeros", () => {
   it("shows a rate whose denominator is zero as the dash, and a true zero as 0%", async () => {
     serveReport("adherence", {
