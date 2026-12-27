@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveServiceBaseUrls, resolveBffBaseUrl } from "./config";
+import { resolveServiceBaseUrls, resolveBffBaseUrl, resolveReportsBaseUrls } from "./config";
 
 describe("resolveServiceBaseUrls", () => {
   it("builds every context's API base under the runtime API origin", () => {
@@ -40,5 +40,14 @@ describe("resolveBffBaseUrl", () => {
 
   it("retains the standalone BFF port in Vite development", () => {
     expect(resolveBffBaseUrl({}, false)).toBe("http://localhost:8096");
+  });
+});
+
+describe("resolveReportsBaseUrls: workforce-scheduling", () => {
+  it("reads its reports service under the runtime API origin, or on its own dev port", () => {
+    expect(resolveReportsBaseUrls({ apiOrigin: "http://localhost:8000/" }, true).workforceScheduling).toBe(
+      "http://localhost:8000/api/workforce-scheduling",
+    );
+    expect(resolveReportsBaseUrls({}, false).workforceScheduling).toBe("http://localhost:8136");
   });
 });

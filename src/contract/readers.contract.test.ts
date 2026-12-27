@@ -37,7 +37,7 @@ describe("pins", () => {
   });
 
   it("every producer the console has a report reader for is in REPORT_PRODUCERS, and the reverse", () => {
-    const withReader = new Set(ALL.filter((r) => r.kind === "report").map((r) => r.repo));
+    const withReader = new Set(ALL.filter((r) => r.kind === "report" || r.kind === "scheduling-report").map((r) => r.repo));
     expect([...withReader].sort()).toEqual(Object.values(REPORT_PRODUCERS).map((p) => p.repo).sort());
   });
 });

@@ -38,6 +38,12 @@
       "ref": "develop"
     },
     {
+      "local": "contracts/workforce-scheduling/openapi-reports.yaml",
+      "repo": "IQVO/workforce-scheduling",
+      "path": "apis/openapi-reports.yaml",
+      "ref": "develop"
+    },
+    {
       "local": "contracts/facility-layout/openapi-reports.yaml",
       "repo": "IQVO/facility-layout",
       "path": "apis/openapi-reports.yaml",
