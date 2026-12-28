@@ -90,6 +90,8 @@ describe("before and without a first page", () => {
       const served = serve({ WH1: { "": body } });
       const { result, unmount } = mount(A);
       await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(result.current.error).toBeNull();
+      expect(paths(result.current.rows)).toEqual(["PICK"]);
       expect(result.current.hasMore).toBe(false);
       expect(result.current.truncated).toBe(false);
       act(() => result.current.loadMore());
