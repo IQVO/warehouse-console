@@ -39,6 +39,7 @@ updated.
 |---|---|---|
 | [0001](./0001-shell-owns-cross-cutting-screens-only.md) | The shell owns only cross-cutting screens; every remote owns its own bounded-context UI | Accepted |
 | [0002](./0002-scheduled-shift-key-is-tolerated-not-modelled.md) | The optional scheduled shift key is tolerated, not modelled | Accepted |
+| [0003](./0003-scheduling-reports-are-aggregates-only.md) | workforce-scheduling's reports are shown as aggregates only | Accepted |
 
 For the fleet-wide decision to adopt a micro-frontend console architecture in
 the first place, see `warehouse-ops-agent`'s own ADR-0002

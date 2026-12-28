@@ -28,7 +28,7 @@ describe("config.ts tables, evaluated in the test", () => {
   it("every reports base is <origin>/api/<context repo name> (Kong adds the /reports route)", async () => {
     const { resolveReportsBaseUrls } = await import("./config");
     const urls = resolveReportsBaseUrls({ apiOrigin: "http://localhost:8000" }, true);
-    expect(Object.keys(urls)).toHaveLength(16);
+    expect(Object.keys(urls)).toHaveLength(17);
     for (const [key, url] of Object.entries(urls)) {
       expect(url).toBe(`http://localhost:8000/api/${kebab(key)}`);
     }
@@ -41,7 +41,7 @@ describe("config.ts tables, evaluated in the test", () => {
     );
   });
 
-  it("dev ports mirror e2e-tests/env.sh (OLTP 8081-8086, reports 8101-8116)", async () => {
+  it("dev ports mirror e2e-tests/env.sh (OLTP 8081-8086, reports 8101-8116, then workforce-scheduling's 8136)", async () => {
     const { resolveServiceBaseUrls, resolveReportsBaseUrls } = await import("./config");
     expect(resolveServiceBaseUrls({}, false)).toEqual({
       orderManagement: "http://localhost:8086",
@@ -52,7 +52,7 @@ describe("config.ts tables, evaluated in the test", () => {
       facilityLayout: "http://localhost:8081",
     });
     const ports = Object.values(resolveReportsBaseUrls({}, false)).map((u) => Number(new URL(u).port));
-    expect([...ports].sort((a, b) => a - b)).toEqual(Array.from({ length: 16 }, (_, i) => 8101 + i));
+    expect([...ports].sort((a, b) => a - b)).toEqual([...Array.from({ length: 16 }, (_, i) => 8101 + i), 8136]);
   });
 
   it("a production build without a runtime origin refuses to start, naming the missing setting", async () => {

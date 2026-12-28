@@ -37,7 +37,9 @@ export interface ServiceBaseUrls {
  * product-master, inbound-receiving, slotting-optimization and, from
  * Phase 4.1, pick-face-replenishment and task-interleaving; see
  * features/context-reports/registry.ts, which may list several reports
- * per context).
+ * per context), and workforce-scheduling, whose reports take a site and
+ * page by cursor and so have their own screens in
+ * features/scheduling-reports/).
  */
 export interface ReportsBaseUrls {
   orderManagement: string;
@@ -56,6 +58,7 @@ export interface ReportsBaseUrls {
   slottingOptimization: string;
   pickFaceReplenishment: string;
   taskInterleaving: string;
+  workforceScheduling: string;
 }
 
 /** Kong's path prefix for each bounded context. */
@@ -102,6 +105,7 @@ const REPORTS_API_PATHS: Record<keyof ReportsBaseUrls, string> = {
   slottingOptimization: "/api/slotting-optimization",
   pickFaceReplenishment: "/api/pick-face-replenishment",
   taskInterleaving: "/api/task-interleaving",
+  workforceScheduling: "/api/workforce-scheduling",
 };
 
 /** Standalone dev ports, mirroring e2e-tests/env.sh's HTTP_PORT map. */
@@ -161,6 +165,12 @@ const DEV_BASE_URLS: ServiceBaseUrls = {
  * taskInterleaving (8116) ditto: ti-reports (serving
  * /reports/hint-adoption and /reports/freshness) has no
  * harness-assigned dev port either.
+ *
+ * workforceScheduling (8136) ditto: scheduling-reports (serving
+ * /reports/coverage, /stability, /adherence, /flex, /summary and
+ * /reports/freshness) defaults to :8092, which is also
+ * INVENTORY_MCP_PORT in e2e-tests/env.sh, and 8117-8135 are all taken
+ * there by OLTP ports; 8136 is the first port that file leaves free.
  */
 const DEV_REPORTS_BASE_URLS: ReportsBaseUrls = {
   facilityLayout: "http://localhost:8101",
@@ -179,6 +189,7 @@ const DEV_REPORTS_BASE_URLS: ReportsBaseUrls = {
   slottingOptimization: "http://localhost:8114",
   pickFaceReplenishment: "http://localhost:8115",
   taskInterleaving: "http://localhost:8116",
+  workforceScheduling: "http://localhost:8136",
 };
 
 const BFF_API_PATH = "/api/warehouse-ops-agent";
@@ -261,6 +272,7 @@ export function resolveReportsBaseUrls(
     slottingOptimization: `${apiOrigin}${REPORTS_API_PATHS.slottingOptimization}`,
     pickFaceReplenishment: `${apiOrigin}${REPORTS_API_PATHS.pickFaceReplenishment}`,
     taskInterleaving: `${apiOrigin}${REPORTS_API_PATHS.taskInterleaving}`,
+    workforceScheduling: `${apiOrigin}${REPORTS_API_PATHS.workforceScheduling}`,
   };
 }
 

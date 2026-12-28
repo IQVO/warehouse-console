@@ -1,3 +1,4 @@
+import { identityProblems } from "./aggregateOnly";
 import { matchPath, responseSchema, violations, type OpenApiDoc, type Schema } from "./openapi";
 import { readers, specOf } from "./readers";
 
@@ -32,7 +33,12 @@ export function specFor(url: string): { doc: OpenApiDoc; schema: Schema; label: 
 export function fixtureProblem(url: string, body: unknown): string | null {
   const found = specFor(url);
   if (!found) return null;
-  const problems = violations(found.doc, found.schema, body);
+  // workforce-scheduling's reports are aggregates by decision (docs/docs/adr/0003): a fixture that names a person is refused
+  // even though the spec, which declares no `additionalProperties: false`, would let the extra key through.
+  const problems = [
+    ...violations(found.doc, found.schema, body),
+    ...(found.label.includes("workforce-scheduling") ? identityProblems(body) : []),
+  ];
   return problems.length ? `${found.label}: ${problems.slice(0, 4).join("; ")}` : null;
 }
 

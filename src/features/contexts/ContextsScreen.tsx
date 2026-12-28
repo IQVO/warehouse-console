@@ -214,6 +214,12 @@ export function ContextsScreen(): ReactElement {
           description="Advisory hints that let operators chain compatible nearby tasks instead of travelling empty."
           href="/task-interleaving"
         />
+        <LaunchTile
+          context="workforce-scheduling"
+          title="Scheduling Reports"
+          description="Coverage, schedule stability, adherence counts, flex offers and the overtime share of one site, as aggregates of heads."
+          href="/reports/workforce-scheduling"
+        />
         <ContextTile
           context="returns-processing"
           title="Returns"

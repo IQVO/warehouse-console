@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { REPORT_ROUTES } from "./features/context-reports/registry";
+import { SCHEDULING_REPORT_ROUTES } from "./features/scheduling-reports/registry";
 import { REMOTES } from "./remotes-manifest";
 import { expectPageStructure } from "./test/pageStructure";
 import { serve } from "./test/states";
@@ -82,6 +83,7 @@ describe("top nav", () => {
       "/wes-dashboard",
       ...REMOTES.map((r) => r.route),
       ...REPORT_ROUTES.map((r) => `/reports/${r.path}`),
+      ...SCHEDULING_REPORT_ROUTES.map((r) => `/reports/${r.path}`),
     ]);
     const hrefs = [...document.querySelectorAll("main a[href]")].map((a) => a.getAttribute("href")!);
     expect(hrefs.length).toBeGreaterThan(20);
@@ -109,6 +111,14 @@ describe("routes", () => {
     await loaded();
     expectPageStructure(title);
     expect(screen.queryByText("Report temporarily unavailable")).toBeNull();
+  });
+
+  it.each(SCHEDULING_REPORT_ROUTES.map((r) => [`/reports/${r.path}`, r.title] as const))("%s shows its report, asking for a site first", async (path, title) => {
+    open(path);
+    expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+    expect(screen.getByText("Enter a site.")).toBeInTheDocument();
+    expectPageStructure(title);
+    expect(screen.getByRole("navigation", { name: "workforce-scheduling reports" })).toBeInTheDocument();
   });
 
   it.each(REMOTES.map((r) => [r.route, r.label] as const))("%s falls back to its card when the remote is down", async (route, label) => {
