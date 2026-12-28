@@ -66,13 +66,15 @@ export function usePagedReport<T>(kind: ListKind, scope: Scope | null): PagedRep
   const loadMore = useCallback(() => {
     if (!scope || !url || !cursor || more.loading) return;
     setState({ ...more, forUrl: url, loading: true, error: null });
+    // An answer for a scope the screen has left is dropped whole: it must not add rows to, or end the page in flight of, the scope now shown.
+    const forThisScope = (prev: More<T>, next: (own: More<T>) => More<T>): More<T> => (prev.forUrl === url ? next(prev) : prev);
     fetchPage<T>(reportUrl(kind, scope, cursor)).then(
       (next) =>
-        setState((prev) => {
-          const base = prev.forUrl === url ? prev : none<T>(url);
-          return { forUrl: url, rows: [...base.rows, ...next.items], pages: base.pages + 1, cursor: next.nextCursor ?? null, loading: false, error: null };
-        }),
-      (err: unknown) => setState((prev) => ({ ...(prev.forUrl === url ? prev : none<T>(url)), loading: false, error: err instanceof Error ? err : new Error(String(err)) })),
+        setState((prev) =>
+          forThisScope(prev, (own) => ({ forUrl: url, rows: [...own.rows, ...next.items], pages: own.pages + 1, cursor: next.nextCursor ?? null, loading: false, error: null })),
+        ),
+      (err: unknown) =>
+        setState((prev) => forThisScope(prev, (own) => ({ ...own, loading: false, error: err instanceof Error ? err : new Error(String(err)) }))),
     );
   }, [kind, scope, url, cursor, more]);
 
