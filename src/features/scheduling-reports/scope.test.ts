@@ -26,6 +26,7 @@ describe("scopeProblem", () => {
     expect(scopeProblem({ site: "WH1", from: "2027-01-01", to: "2027-01-01" })).toBeNull();
     expect(scopeProblem({ site: "WH1", from: "2027-01-01", to: "2027-12-31" })).toBeNull(); // 365 days
     expect(scopeProblem({ site: "WH1", from: "2028-01-01", to: "2028-12-31" })).toBeNull(); // 366 days (leap year)
+    expect(scopeProblem({ ...scope, site: "x".repeat(64) })).toBeNull(); // 64 characters is the longest site
   });
 
   it.each([
@@ -34,7 +35,16 @@ describe("scopeProblem", () => {
     [{ ...scope, site: "WH1 " }, /whitespace/i],
     [{ ...scope, site: "x".repeat(65) }, /64/],
     [{ ...scope, from: "2027-1-4" }, /From/],
-    [{ ...scope, to: "2027-02-30" }, /To/],
+    [{ ...scope, to: "2027-02-30" }, /^To must be a date, YYYY-MM-DD\.$/],
+    [{ ...scope, from: "2027-02-30" }, /^From must be a date, YYYY-MM-DD\.$/],
+    [{ ...scope, to: "2027-01-10x" }, /^To must be a date/],
+    [{ ...scope, to: "x2027-01-10" }, /^To must be a date/],
+    [{ ...scope, to: "+002027-01-10" }, /^To must be a date/],
+    [{ ...scope, to: "27-01-10" }, /^To must be a date/],
+    [{ ...scope, to: "2027-01-1" }, /^To must be a date/],
+    [{ ...scope, to: "2027/01/10" }, /^To must be a date/],
+    [{ ...scope, to: "" }, /^To must be a date/],
+    [{ ...scope, to: "٢٠٢٧-٠١-١٠" }, /^To must be a date/],
     [{ ...scope, from: "2027-01-10", to: "2027-01-04" }, /on or after/i],
     [{ site: "WH1", from: "2027-01-01", to: "2028-01-02" }, /366/],
   ])("refuses %j before any request is made", (bad, message) => {
@@ -70,6 +80,17 @@ describe("the requests", () => {
     const url = new URL(reportUrl("summary", scope));
     expect(url.pathname.endsWith("/reports/summary")).toBe(true);
     expect([...url.searchParams.keys()]).toEqual(["site", "from", "to"]);
+  });
+
+  it("never sends a cursor with the summary, whatever it is given", () => {
+    const url = new URL(reportUrl("summary", scope, "c-1"));
+    expect([...url.searchParams.keys()]).toEqual(["site", "from", "to"]);
+  });
+
+  it("sends no cursor on a first page, and an empty cursor is no cursor", () => {
+    for (const cursor of [undefined, ""]) {
+      expect(new URL(reportUrl("flex", scope, cursor)).searchParams.has("cursor")).toBe(false);
+    }
   });
 
   it("reads the freshness of the projection, which takes no parameter", () => {

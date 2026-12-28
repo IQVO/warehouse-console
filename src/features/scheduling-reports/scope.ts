@@ -16,10 +16,11 @@ export interface Scope {
 export type ListKind = "coverage" | "stability" | "adherence" | "flex";
 export type ReportKind = ListKind | "summary";
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
+/**
+ * The day number of a `YYYY-MM-DD` date, or null for anything else: a parse that fails, or a date that does not read back
+ * exactly as written (a 30th of February, a short or padded form, a trailing character, a year past 9999).
+ */
 function dayNumber(date: string): number | null {
-  if (!DATE.test(date)) return null;
   const ms = Date.parse(`${date}T00:00:00Z`);
   return Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== date ? null : ms / DAY_MS;
 }
